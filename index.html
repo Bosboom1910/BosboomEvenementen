@@ -21,7 +21,7 @@
   .upcoming-section .event-tile { flex: none; width: var(--tile-side); height: var(--tile-side); scroll-snap-align: start; }
   .upcoming-section .event-tile:first-child .tile-title { margin-right: max(44px, 6vh); }
   /* bij meer dan drie kleine tegels: tegels iets kleiner en de vierde half-doorzichtig in beeld */
-  .events-body.has-more { --tile-side: calc((100vh - 64px) / 3.2); }
+  .events-body.has-more { --tile-side: calc((100vh - 64px) / 3.1); }
   .events-body.has-more .upcoming-section { scroll-padding-top: calc(1.5vh + 12px); }
   .featured-section { min-height: 0; }
   .featured-section .event-tile { width: 100%; height: 100%; }
@@ -170,10 +170,10 @@ function buildTile(e, isFirst) {
 function updateScrollFade() {
   const list = upcomingEvents;
   if (!list.parentElement.classList.contains('has-more')) { list.style.webkitMaskImage = list.style.maskImage = ''; return; }
-  const edge = distance => { const strength = Math.max(0, Math.min(1, distance / 60)), near = 1 - .6 * strength; return [1 - .85 * strength, near, (near + 1) / 2]; };
+  const edge = distance => { const strength = Math.max(0, Math.min(1, distance / 60)), near = 1 - .7 * strength; return [1 - .92 * strength, near, (near + 1) / 2]; };
   const [topFar, topNear, topMid] = edge(list.scrollTop);
   const [bottomFar, bottomNear, bottomMid] = edge(list.scrollHeight - list.clientHeight - list.scrollTop);
-  const gradient = `linear-gradient(to bottom, rgba(0,0,0,${topFar}) 0, rgba(0,0,0,${topNear}) 1.5vh, rgba(0,0,0,${topMid}) 4vh, #000 7vh, #000 calc(100% - 9vh), rgba(0,0,0,${bottomMid}) calc(100% - 6vh), rgba(0,0,0,${bottomNear}) calc(100% - 3.5vh), rgba(0,0,0,${bottomFar}) 100%)`;
+  const gradient = `linear-gradient(to bottom, rgba(0,0,0,${topFar}) 0, rgba(0,0,0,${topNear}) 1.5vh, rgba(0,0,0,${topMid}) 4.5vh, #000 8vh, #000 calc(100% - 11vh), rgba(0,0,0,${bottomMid}) calc(100% - 7vh), rgba(0,0,0,${bottomNear}) calc(100% - 3.5vh), rgba(0,0,0,${bottomFar}) 100%)`;
   list.style.webkitMaskImage = list.style.maskImage = gradient;
 }
 upcomingEvents.addEventListener('scroll', updateScrollFade);
