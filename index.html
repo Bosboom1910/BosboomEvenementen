@@ -25,6 +25,10 @@
   .tile-date { color: #8ab4f8; font-size: 1rem; }
   .tile-name { font-size: 1.3rem; font-weight: 600; }
   .tile-place { color: #ccc; font-size: .95rem; }
+  .tile-text { right: 90px; }
+  .tile-price { position: absolute; right: 12px; bottom: 12px; background: #8ab4f8; color: #111; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 1rem; }
+  .first-event .tile-price { font-size: 1.4rem; padding: 6px 16px; }
+  .dialog-price { display: inline-block; margin-top: 10px; background: #8ab4f8; color: #111; font-weight: 700; border-radius: 999px; padding: 4px 14px; font-size: 1.1rem; }
   .first-event .tile-name { font-size: 2.2rem; }
   .first-event .tile-date, .first-event .tile-place { font-size: 1.3rem; }
   .qr-code { grid-column: 5; grid-row: 3; align-self: end; justify-self: end; width: 88px; height: 88px; background: #fff; padding: 5px; border-radius: 8px; }
@@ -65,6 +69,7 @@
       <h2 class="dialog-name" id="dialog-name"></h2>
       <div class="dialog-when" id="dialog-when"></div>
       <div class="dialog-place" id="dialog-place"></div>
+      <div class="dialog-price" id="dialog-price"></div>
       <div class="dialog-description" id="dialog-description"></div>
     </div>
   </div>
@@ -109,6 +114,14 @@ function photoUrl(link, size) {
   return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${size}` : '';
 }
 
+// "" -> geen label, 0 -> "Gratis", 2,5 -> "€ 2,50"
+function priceLabel(text) {
+  if (!text.trim()) return '';
+  const amount = Number(text.replace(',', '.'));
+  if (Number.isNaN(amount)) return text;
+  return amount === 0 ? 'Gratis' : '€ ' + amount.toLocaleString('nl-NL', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 });
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag); node.className = className;
   if (text) node.textContent = text; return node;
@@ -122,6 +135,8 @@ function openDialog(e) {
   document.getElementById('dialog-name').textContent = e.title;
   document.getElementById('dialog-when').textContent = [new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), e.time].filter(Boolean).join(' om ');
   document.getElementById('dialog-place').textContent = e.place ? 'Waar: ' + e.place : '';
+  const price = document.getElementById('dialog-price');
+  price.textContent = e.price ? 'Prijs: ' + e.price : ''; price.style.display = e.price ? '' : 'none';
   document.getElementById('dialog-description').textContent = e.description || '';
   eventDialog.classList.add('open');
 }
@@ -134,7 +149,7 @@ async function loadEvents() {
   const response = await fetch(CSV_URL || 'events.json', { cache: 'no-store' });
   // Kolommen van tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto
   const events = CSV_URL
-    ? parseCsv(await response.text()).filter(r => r[1]).map(([title, when, place, description, photo]) => ({ title, ...parseDutchDateTime(when), place, description, photo }))
+    ? parseCsv(await response.text()).filter(r => r[1]).map(([title, when, place, description, photo, price]) => ({ title, ...parseDutchDateTime(when), place, description, photo, price: priceLabel(price || '') }))
     : await response.json();
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12);
@@ -151,6 +166,7 @@ async function loadEvents() {
       element('div', 'tile-name', e.title),
       element('div', 'tile-place', e.place || ''));
     tile.append(element('div', 'tile-overlay'), text);
+    if (e.price) tile.append(element('div', 'tile-price', e.price));
     tile.onclick = () => openDialog(e);
     return tile;
   }));
