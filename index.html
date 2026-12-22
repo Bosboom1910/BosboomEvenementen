@@ -15,7 +15,8 @@
   .topbar-clock { text-align: left; }
   .clock-time { font-size: 7vh; font-weight: 700; line-height: 1; }
   .clock-date { font-size: 2.6vh; color: #9db8a3; margin-top: .6vh; }
-  .qr-code { justify-self: end; width: 13vh; height: 13vh; background: #fff; padding: 4px; border-radius: 14px; }
+  .add-button { justify-self: end; width: 9vh; height: 9vh; border-radius: 50%; border: 2px solid rgba(183,217,154,.5); background: rgba(183,217,154,.12); color: #b7d99a; font-size: 6vh; line-height: 1; cursor: pointer; padding: 0 0 .6vh; }
+  .qr-code { width: min(65vh, 80vw); height: min(65vh, 80vw); background: #fff; padding: 2.5vh; border-radius: 28px; }
 
   /* vierkante tegel: drie tegels plus tussenruimte vullen de hoogte van het middendeel */
   .events-body { --tile-side: calc((85vh - 62px) / 3); flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr var(--tile-side); gap: 12px; }
@@ -31,8 +32,8 @@
     text-align: left; cursor: pointer; font: inherit; padding: 0; container-type: size; }
   .event-tile.first-event { background: #2f5d3f; }
   .tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .tile-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(4,14,8,.65), rgba(4,14,8,0) 45%, rgba(4,14,8,0) 50%, rgba(4,14,8,.82)); }
-  .tile-content { position: absolute; inset: 0; padding: 6cqmin; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(4,14,8,.8), rgba(4,14,8,.14) 50%, rgba(4,14,8,.9)); }
+  .tile-content { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.75); position: absolute; inset: 0; padding: 6cqmin; display: flex; flex-direction: column; justify-content: space-between; }
   .tile-title { font-size: max(14px, 10cqmin); font-weight: 700; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .tile-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 3cqmin; }
   .tile-details { font-size: max(12px, 6cqmin); line-height: 1.25; min-width: 0; }
@@ -58,14 +59,17 @@
 <main class="events-page">
   <header class="events-topbar">
     <div class="topbar-clock"><div class="clock-time" id="clock"></div><div class="clock-date" id="clock-date"></div></div>
-    <h1 class="events-title"><svg class="title-icon symbol-pine-tree" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0 5 10h4L3 19h5L1 29h9v3h4v-3h9l-7-10h5l-6-9h4z"/></svg>Bosboom evenementen<svg class="title-icon symbol-pine-tree" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0 5 10h4L3 19h5L1 29h9v3h4v-3h9l-7-10h5l-6-9h4z"/></svg></h1>
-    <img class="qr-code" src="qr.svg" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
+    <h1 class="events-title"><svg class="title-icon symbol-pine-tree" viewBox="0 0 32 36" aria-hidden="true"><circle cx="16" cy="13" r="12"/><circle cx="7" cy="17" r="6"/><circle cx="25" cy="17" r="6"/><rect x="14" y="22" width="4" height="14" rx="1.5"/></svg>Bosboom evenementen<svg class="title-icon symbol-pine-tree" viewBox="0 0 32 36" aria-hidden="true"><circle cx="16" cy="13" r="12"/><circle cx="7" cy="17" r="6"/><circle cx="25" cy="17" r="6"/><rect x="14" y="22" width="4" height="14" rx="1.5"/></svg></h1>
+    <button class="add-button" id="add-button" aria-label="Evenement toevoegen">+</button>
   </header>
   <div class="events-body">
     <section class="featured-section" id="featured-event"></section>
     <section class="upcoming-section" id="upcoming-events"></section>
   </div>
 </main>
+<div class="event-dialog" id="qr-dialog">
+  <img class="qr-code" src="qr.svg" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
+</div>
 <div class="event-dialog" id="event-dialog">
   <div class="dialog-card">
     <button class="dialog-close" id="dialog-close" aria-label="Sluiten">&times;</button>
@@ -86,6 +90,7 @@ const RELOAD_MINUTES = 5;
 const featuredEvent = document.getElementById('featured-event');
 const upcomingEvents = document.getElementById('upcoming-events');
 const eventDialog = document.getElementById('event-dialog');
+const qrDialog = document.getElementById('qr-dialog');
 
 function tick() {
   const now = new Date();
@@ -146,7 +151,9 @@ function openDialog(e) {
   document.getElementById('dialog-description').textContent = e.description || '';
   eventDialog.classList.add('open');
 }
-const closeDialog = () => eventDialog.classList.remove('open');
+const closeDialog = () => { eventDialog.classList.remove('open'); qrDialog.classList.remove('open'); };
+document.getElementById('add-button').onclick = () => qrDialog.classList.add('open');
+qrDialog.onclick = closeDialog;
 document.getElementById('dialog-close').onclick = closeDialog;
 eventDialog.onclick = e => { if (e.target === eventDialog) closeDialog(); };
 document.onkeydown = e => { if (e.key === 'Escape') closeDialog(); };
