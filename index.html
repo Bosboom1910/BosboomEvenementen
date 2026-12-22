@@ -7,42 +7,67 @@
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { background: #111; color: #fff; font-family: system-ui, sans-serif; height: 100vh; overflow: hidden; }
-  .events-page { display: grid; grid-template-columns: 1fr 280px; height: 100vh; }
-  .events-main { padding: 32px; overflow: hidden; }
-  .events-title { font-size: 2rem; color: #8ab4f8; margin-bottom: 16px; }
-  .event-item { display: flex; gap: 24px; padding: 14px 0; border-bottom: 1px solid #333; align-items: baseline; }
-  .event-date { width: 170px; color: #8ab4f8; font-size: 1.3rem; flex: none; }
-  .event-name { font-size: 1.8rem; }
-  .event-detail { color: #aaa; font-size: 1.1rem; }
-  .event-description { color: #ccc; font-size: 1rem; margin-top: 4px; }
-  .event-photo { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; margin-left: auto; flex: none; }
-  .event-item { align-items: center; }
-  .events-empty { color: #888; font-size: 1.5rem; }
-  .info-sidebar { background: #1b1b1f; padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: center; text-align: center; }
-  .clock { font-size: 3.5rem; font-weight: 700; }
-  .clock-date { color: #aaa; }
-  .qr-code { width: 200px; height: 200px; background: #fff; padding: 8px; border-radius: 8px; }
-  .qr-caption { color: #aaa; }
-  @media (max-width: 700px) { .events-page { grid-template-columns: 1fr; } .info-sidebar { display: none; } }
+  .events-page { display: flex; flex-direction: column; height: 100vh; }
+  .events-topbar { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 24px 8px; flex: none; }
+  .events-title { font-size: 1.8rem; color: #8ab4f8; }
+  .topbar-clock { font-size: 1.8rem; font-weight: 700; }
+  .topbar-date { color: #aaa; font-size: 1rem; margin-left: 12px; font-weight: 400; }
+  .events-grid { flex: 1; overflow-y: auto; padding: 8px 24px 110px; display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-auto-rows: 170px; grid-auto-flow: dense; }
+  .events-empty { color: #888; font-size: 1.5rem; padding: 24px; }
+  .event-tile { position: relative; border: 0; border-radius: 14px; overflow: hidden; background: #2a2f45; color: #fff;
+    text-align: left; cursor: pointer; font: inherit; padding: 0; }
+  .event-tile.first-event { grid-column: span 2; grid-row: span 2; background: #34407a; }
+  .tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.05) 70%); }
+  .tile-text { position: absolute; left: 14px; right: 14px; bottom: 12px; }
+  .tile-date { color: #8ab4f8; font-size: 1rem; }
+  .tile-name { font-size: 1.3rem; font-weight: 600; }
+  .tile-place { color: #ccc; font-size: .95rem; }
+  .first-event .tile-name { font-size: 2.2rem; }
+  .first-event .tile-date, .first-event .tile-place { font-size: 1.3rem; }
+  .qr-code { position: fixed; right: 14px; bottom: 14px; width: 88px; height: 88px; background: #fff; padding: 5px; border-radius: 8px; }
+  .event-dialog { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 24px; }
+  .event-dialog.open { display: flex; }
+  .dialog-card { background: #1b1b1f; border-radius: 16px; max-width: 760px; width: 100%; max-height: 100%; overflow-y: auto; position: relative; }
+  .dialog-photo { width: 100%; max-height: 50vh; object-fit: cover; display: block; }
+  .dialog-body { padding: 20px 24px 24px; }
+  .dialog-name { font-size: 2rem; margin-bottom: 6px; }
+  .dialog-when, .dialog-place { color: #8ab4f8; font-size: 1.2rem; }
+  .dialog-place { color: #ccc; }
+  .dialog-description { margin-top: 14px; font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; color: #ddd; }
+  .dialog-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgba(0,0,0,.6); color: #fff; font-size: 1.6rem; cursor: pointer; }
+  @media (max-width: 700px) { .events-grid { grid-template-columns: repeat(2, 1fr); } .qr-code { width: 70px; height: 70px; } }
 </style>
 </head>
 <body>
 <main class="events-page">
-  <section class="events-main">
+  <header class="events-topbar">
     <h1 class="events-title">Evenementen bij Bosboom</h1>
-    <div id="event-list"></div>
-  </section>
-  <aside class="info-sidebar">
-    <div><div class="clock" id="clock"></div><div class="clock-date" id="clock-date"></div></div>
-    <img class="qr-code" src="qr.svg" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
-    <div class="qr-caption">Scan om een evenement toe te voegen (pincode nodig)</div>
-  </aside>
+    <div class="topbar-clock"><span id="clock"></span><span class="topbar-date" id="clock-date"></span></div>
+  </header>
+  <section class="events-grid" id="event-grid"></section>
+  <img class="qr-code" src="qr.svg" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
 </main>
+<div class="event-dialog" id="event-dialog">
+  <div class="dialog-card">
+    <button class="dialog-close" id="dialog-close" aria-label="Sluiten">&times;</button>
+    <img class="dialog-photo" id="dialog-photo" alt="">
+    <div class="dialog-body">
+      <h2 class="dialog-name" id="dialog-name"></h2>
+      <div class="dialog-when" id="dialog-when"></div>
+      <div class="dialog-place" id="dialog-place"></div>
+      <div class="dialog-description" id="dialog-description"></div>
+    </div>
+  </div>
+</div>
 <script>
-// Vul in na het publiceren van het tabblad "Weergave" als CSV
+// Link naar het gepubliceerde tabblad "Weergave" (CSV)
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBa3b7d_t2HSxi8pMLhPyqO6VjHacpx6lwLw9Az5uEn4QMzc-JudcR7rpOyEH6P-2n5Be7EwiAW43J/pub?gid=1217005566&single=true&output=csv';
 const RELOAD_MINUTES = 5;
-const eventList = document.getElementById('event-list');
+const eventGrid = document.getElementById('event-grid');
+const eventDialog = document.getElementById('event-dialog');
 
 function tick() {
   const now = new Date();
@@ -72,32 +97,55 @@ function parseDutchDateTime(text) {
 }
 
 // Drive-link naar een afbeelding die de browser kan tonen (map moet gedeeld zijn via link)
-function photoUrl(link) {
+function photoUrl(link, size) {
   const id = (link.match(/[?&]id=([^&]+)/) || link.match(/\/d\/([^/]+)/) || [])[1];
-  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w600` : '';
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${size}` : '';
 }
 
+function element(tag, className, text) {
+  const node = document.createElement(tag); node.className = className;
+  if (text) node.textContent = text; return node;
+}
+
+function openDialog(e) {
+  const photo = document.getElementById('dialog-photo');
+  photo.style.display = e.photo ? '' : 'none';
+  photo.src = e.photo ? photoUrl(e.photo, 1000) : '';
+  photo.onerror = () => { photo.style.display = 'none'; };
+  document.getElementById('dialog-name').textContent = e.title;
+  document.getElementById('dialog-when').textContent = [new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), e.time].filter(Boolean).join(' om ');
+  document.getElementById('dialog-place').textContent = e.place ? 'Waar: ' + e.place : '';
+  document.getElementById('dialog-description').textContent = e.description || '';
+  eventDialog.classList.add('open');
+}
+const closeDialog = () => eventDialog.classList.remove('open');
+document.getElementById('dialog-close').onclick = closeDialog;
+eventDialog.onclick = e => { if (e.target === eventDialog) closeDialog(); };
+document.onkeydown = e => { if (e.key === 'Escape') closeDialog(); };
+
 async function loadEvents() {
-  const source = CSV_URL || 'events.json';
-  const response = await fetch(source, { cache: 'no-store' });
+  const response = await fetch(CSV_URL || 'events.json', { cache: 'no-store' });
   // Kolommen van tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto
   const events = CSV_URL
-    ? parseCsv(await response.text()).filter(r => r[1]).map(([title, when, place, description, photo]) => ({ title, ...parseDutchDateTime(when), place, description, photo: photo ? photoUrl(photo) : '' }))
+    ? parseCsv(await response.text()).filter(r => r[1]).map(([title, when, place, description, photo]) => ({ title, ...parseDutchDateTime(when), place, description, photo }))
     : await response.json();
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
-  if (!upcoming.length) { eventList.innerHTML = '<div class="events-empty">Geen aankomende evenementen</div>'; return; }
-  eventList.replaceChildren(...upcoming.map(e => {
-    const item = document.createElement('div'); item.className = 'event-item';
-    const date = document.createElement('div'); date.className = 'event-date';
-    date.textContent = new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
-    const text = document.createElement('div');
-    const name = document.createElement('div'); name.className = 'event-name'; name.textContent = e.title;
-    const detail = document.createElement('div'); detail.className = 'event-detail'; detail.textContent = [e.time, e.place].filter(Boolean).join(' · ');
-    const description = document.createElement('div'); description.className = 'event-description'; description.textContent = e.description || '';
-    text.append(name, detail, description); item.append(date, text);
-    if (e.photo) { const photo = document.createElement('img'); photo.className = 'event-photo'; photo.src = e.photo; photo.alt = ''; photo.onerror = () => photo.remove(); item.append(photo); }
-    return item;
+  const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 11);
+  if (!upcoming.length) { eventGrid.replaceChildren(element('div', 'events-empty', 'Geen aankomende evenementen')); return; }
+  eventGrid.replaceChildren(...upcoming.map((e, index) => {
+    const tile = element('button', 'event-tile' + (index === 0 ? ' first-event' : ''));
+    if (e.photo) {
+      const photo = element('img', 'tile-photo'); photo.alt = ''; photo.src = photoUrl(e.photo, index === 0 ? 800 : 400);
+      photo.onerror = () => photo.remove(); tile.append(photo);
+    }
+    const text = element('div', 'tile-text');
+    text.append(
+      element('div', 'tile-date', new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) + (e.time ? ' · ' + e.time : '')),
+      element('div', 'tile-name', e.title),
+      element('div', 'tile-place', e.place || ''));
+    tile.append(element('div', 'tile-overlay'), text);
+    tile.onclick = () => openDialog(e);
+    return tile;
   }));
 }
 
