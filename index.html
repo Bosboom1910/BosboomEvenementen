@@ -85,7 +85,8 @@
   .dialog-description { padding-bottom: 3vh; border-bottom: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
   .dialog-description:empty { display: none; }
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
-    border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+    border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+  .dialog-close .svg-icon { filter: drop-shadow(0 1px 3px rgba(0,0,0,.9)); } /* kruisje blijft leesbaar zonder achtergrond */
   .dialog-close .svg-icon { width: 44%; height: 44%; }
   /* Drankjes: alle zes zichtbaar, alleen de gekozen zijn gevuld */
   .drink-list { display: flex; flex-wrap: wrap; gap: 1vh 1vw; padding: 0; list-style: none; }
