@@ -122,6 +122,7 @@
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBa3b7d_t2HSxi8pMLhPyqO6VjHacpx6lwLw9Az5uEn4QMzc-JudcR7rpOyEH6P-2n5Be7EwiAW43J/pub?gid=1217005566&single=true&output=csv';
 const HOUSE_ADDRESS = 'Bosboomstraat 2c';
 const REFRESH_MINUTES = 5;
+const IDLE_SECONDS = 30; // zonder aanraking terug naar het startscherm
 const CACHE_KEY = 'bosboom-events';
 const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8;
 
@@ -281,6 +282,13 @@ qrDialog.onclick = closeDialogs;
 $('dialog-close').onclick = closeDialogs;
 eventDialog.onclick = click => { if (click.target === eventDialog) closeDialogs(); };
 document.onkeydown = key => { if (key.key === 'Escape') closeDialogs(); };
+
+// Zonder aanraking: popups dicht en de kleine tegels weer naar het begin
+let idleTimer;
+function goHome() { closeDialogs(); upcomingEvents.scrollTo({ top: 0, behavior: 'smooth' }); }
+function restartIdleTimer() { clearTimeout(idleTimer); idleTimer = setTimeout(goHome, IDLE_SECONDS * 1000); }
+['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach(name => document.addEventListener(name, restartIdleTimer, { passive: true }));
+restartIdleTimer();
 
 // ---------- Opstarten en verversen ----------
 
