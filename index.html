@@ -18,6 +18,9 @@
   }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
+  .loading-indicator { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(11,20,15,.55); z-index: 10; }
+  .loading-indicator .loading-spinner { width: 64px; height: 64px; border: 6px solid var(--forest-border); border-top-color: var(--moss); border-radius: 50%; animation: loading-spin 0.9s linear infinite; }
+  @keyframes loading-spin { to { transform: rotate(360deg); } }
   body { background: radial-gradient(ellipse at 50% -10%, #1f3a2a, var(--forest-deep) 70%) var(--forest-deep); color: #fff; font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
   .events-page { height: 100vh; height: 100dvh; padding: var(--page-padding); }
 
@@ -150,6 +153,7 @@
 </style>
 </head>
 <body>
+<div class="loading-indicator" id="loading-indicator"><div class="loading-spinner"></div></div>
 <main class="events-page">
   <div class="events-body" id="events-body">
     <section class="featured-section" id="featured-event"></section>
@@ -465,6 +469,7 @@ async function refresh() {
     else console.warn('De Sheet gaf geen leesbare evenementen; de laatste bekende lijst blijft staan.');
   } catch { /* geen verbinding: de laatste bekende evenementen blijven staan */ }
   showEvents(events);
+  document.getElementById('loading-indicator').hidden = true;
   refreshInfo();
 }
 
