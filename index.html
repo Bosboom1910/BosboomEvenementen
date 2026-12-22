@@ -138,6 +138,12 @@
   .tile-details { font-size: max(10px, 4.5cqmin); }
   .tile-price { font-size: max(11px, 6.7cqmin); }
   .tile-overlay { display: none; }
+  /* grote tegel: plaats, datum en prijs groot en met hoog contrast, ook op lichte foto's */
+  .featured-section .tile-details { font-size: max(14px, 6.2cqmin); }
+  .featured-section .tile-place, .featured-section .tile-date { background: #434b2e; color: #f6f1ed; border: 1px solid #000; box-shadow: 0 5px 10px rgba(0,0,0,.65); }
+  .featured-section .tile-date { padding: .15em .7em; color: #e8ebbf; }
+  .featured-section .tile-price { font-size: max(15px, 8cqmin); border: 1px solid #000; box-shadow: 0 5px 10px rgba(0,0,0,.65); }
+
   .upcoming-section .event-tile::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 6px 12px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.35); pointer-events: none; }
   .upcoming-section .tile-content { z-index: 2; }
   .upcoming-section .event-tile { border: 1px solid #000; } /* tegel ligt licht ingezakt */
