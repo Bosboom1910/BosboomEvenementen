@@ -90,16 +90,16 @@
   .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--sage); }
   .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--cream); }
   .dialog-fact:first-child dd { color: var(--moss); }
-  .dialog-description { padding-top: 3vh; border-top: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
+  .dialog-description { padding-bottom: 3vh; border-bottom: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
   .dialog-description:empty { display: none; }
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
     border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
   .dialog-close .svg-icon { width: 44%; height: 44%; }
   /* Drankjes: alle zes zichtbaar, alleen de gekozen zijn gevuld */
-  .drink-list { display: flex; flex-wrap: wrap; gap: 1.2vh 1.4vw; padding: 0; list-style: none; }
-  .drink-item { display: grid; justify-items: center; gap: .3em; min-width: 3.6em; font-size: clamp(.7rem, 1.7vh, .95rem); color: var(--sage); opacity: .4; }
+  .drink-list { display: flex; flex-wrap: wrap; gap: 1vh 1vw; padding: 0; list-style: none; }
+  .drink-item { display: grid; justify-items: center; gap: .2em; font-size: clamp(.65rem, 1.4vh, .8rem); color: var(--sage); opacity: .4; }
   .drink-item.selected { color: var(--moss); opacity: 1; }
-  .drink-icon { width: clamp(30px, 5vh, 46px); height: clamp(30px, 5vh, 46px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .drink-icon { width: clamp(20px, 3.2vh, 30px); height: clamp(20px, 3.2vh, 30px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .drink-item.selected .drink-icon { fill: currentColor; fill-opacity: .85; }
   .drink-icon .outline-only { fill: none; }
   /* Alle evenementen als tabel */
@@ -170,16 +170,16 @@
     <img class="dialog-photo" id="dialog-photo" alt="">
     <div class="dialog-body">
       <h2 class="dialog-name" id="dialog-name"></h2>
+      <div class="dialog-description" id="dialog-description"></div>
       <dl class="dialog-facts">
         <div class="dialog-fact"><dt>Datum</dt><dd id="dialog-date"></dd></div>
         <div class="dialog-fact" id="dialog-time-row"><dt>Tijd</dt><dd id="dialog-time"></dd></div>
         <div class="dialog-fact" id="dialog-room-row"><dt>Ruimte</dt><dd id="dialog-room"></dd></div>
-        <div class="dialog-fact" id="dialog-audience-row"><dt>Voor wie</dt><dd id="dialog-audience"></dd></div>
-        <div class="dialog-fact" id="dialog-drinks-row"><dt>Drankjes</dt><dd><ul class="drink-list" id="dialog-drinks"></ul></dd></div>
         <div class="dialog-fact"><dt>Adres</dt><dd id="dialog-address"></dd></div>
         <div class="dialog-fact" id="dialog-price-row"><dt>Prijs</dt><dd id="dialog-price"></dd></div>
+        <div class="dialog-fact" id="dialog-drinks-row"><dt>Drankjes</dt><dd><ul class="drink-list" id="dialog-drinks"></ul></dd></div>
+        <div class="dialog-fact" id="dialog-audience-row"><dt>Voor wie</dt><dd id="dialog-audience"></dd></div>
       </dl>
-      <div class="dialog-description" id="dialog-description"></div>
     </div>
   </div>
 </div>
