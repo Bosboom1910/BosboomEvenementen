@@ -25,13 +25,13 @@
   .events-page { height: 100vh; height: 100dvh; padding: var(--page-padding); }
 
   /* Indeling: grote tegel links, kolom met vierkante tegels rechts (drie passen precies onder elkaar) */
-  .events-body { --tile-side: calc((100vh - 2 * var(--page-padding) - 2 * var(--gap)) / 3); height: 100%; display: grid; grid-template-columns: 1fr var(--tile-side); gap: var(--gap); }
+  .events-body { --tile-side: calc((100vh - 2 * var(--page-padding) - 3 * var(--gap)) / 3); height: 100%; display: grid; grid-template-columns: 1fr var(--tile-side); gap: var(--gap); }
   /* Meer dan drie kleine tegels: iets kleiner, zodat een randje van de vierde tegel in beeld blijft als hint */
-  .events-body.has-more { --tile-side: calc((100vh - 2 * var(--page-padding) - 3 * var(--gap)) / 3.4); }
+  .events-body.has-more { --tile-side: calc((100vh - 2 * var(--page-padding) - 4 * var(--gap)) / 3.4); }
   .featured-section, .upcoming-section { min-height: 0; }
   .featured-section .event-tile { width: 100%; height: 100%; }
   .upcoming-section { display: flex; flex-direction: column; gap: var(--gap); overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
-    -webkit-overflow-scrolling: touch; scroll-snap-type: y proximity; }
+    -webkit-overflow-scrolling: touch; scroll-snap-type: y proximity; padding-top: var(--gap); scroll-padding-top: var(--gap); }
   .upcoming-section::-webkit-scrollbar { display: none; }
   .has-more .upcoming-section { scroll-padding-top: calc(var(--tile-side) / 5); } /* na het scrollen blijft de onderste 20% van de vorige tegel in beeld */
   .upcoming-section .event-tile { flex: none; width: var(--tile-side); height: var(--tile-side); scroll-snap-align: start; }
