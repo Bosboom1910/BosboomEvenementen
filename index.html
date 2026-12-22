@@ -498,6 +498,18 @@ showEvents(events); // meteen tonen uit de cache, daarna bijwerken
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MINUTES * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+// Nieuwe versie van de pagina zelf (niet alleen de evenementen): elke 10 minuten controleren en herladen als er iets veranderd is
+let pageVersion = null;
+async function checkPageVersion() {
+  try {
+    const text = await (await fetch('index.html', { cache: 'no-store', signal: AbortSignal.timeout(15000) })).text();
+    if (pageVersion === null) pageVersion = text;
+    else if (text !== pageVersion && !document.querySelector('.event-dialog.open')) location.reload();
+  } catch { /* geen verbinding: later opnieuw */ }
+}
+checkPageVersion();
+setInterval(checkPageVersion, 10 * 60 * 1000);
 </script>
 </body>
 </html>
