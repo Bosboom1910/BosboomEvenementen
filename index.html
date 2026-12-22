@@ -81,6 +81,7 @@
   .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: #e3e6c4; }
   .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--cream); }
   .dialog-fact:first-child dd { color: var(--moss); }
+  .dialog-fact dd.unfilled { color: #8d9380; }
   .dialog-description { padding-bottom: 3vh; border-bottom: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
   .dialog-description:empty { display: none; }
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
@@ -345,6 +346,13 @@ upcomingEvents.addEventListener('scroll', () => {
 
 // ---------- Popups ----------
 
+// Niet ingevulde gegevens tonen een grijs streepje i.p.v. te verdwijnen
+function setFact(id, value) {
+  const field = $(id);
+  field.textContent = value || '-';
+  field.classList.toggle('unfilled', !value);
+}
+
 function openDialog(event) {
   dialogCard.classList.toggle('no-photo', !event.photo);
   // Meteen het kleine plaatje uit de tegel (staat al in de cache), de grote versie wisselt erin zodra die binnen is
@@ -355,17 +363,13 @@ function openDialog(event) {
   if (large) { const loader = new Image(); loader.onload = () => { if (dialogPhoto.dataset.large === large) dialogPhoto.src = large; }; loader.src = large; }
 
   $('dialog-name').textContent = event.title;
-  $('dialog-date').textContent = dateLabel(event.date);
-  $('dialog-time').textContent = event.time;
-  $('dialog-time-row').hidden = !event.time;
-  $('dialog-room').textContent = event.place || '';
-  $('dialog-room-row').hidden = !event.place;
-  $('dialog-audience').textContent = event.audience || '';
-  $('dialog-audience-row').hidden = !event.audience;
+  setFact('dialog-date', dateLabel(event.date));
+  setFact('dialog-time', event.time);
+  setFact('dialog-room', event.place);
+  setFact('dialog-audience', event.audience);
   showDrinks(event.drinks || '');
-  $('dialog-address').textContent = HOUSE_ADDRESS;
-  $('dialog-price').textContent = event.price;
-  $('dialog-price-row').hidden = !event.price;
+  setFact('dialog-address', HOUSE_ADDRESS);
+  setFact('dialog-price', event.price);
   $('dialog-description').textContent = event.description || '';
   showDialog(eventDialog);
   fitTitles(); // pas meten als de popup zichtbaar is
