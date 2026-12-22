@@ -19,6 +19,8 @@
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
   .loading-indicator { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(77,52,45,.6); z-index: 10; }
+  .loading-indicator { align-content: center; justify-items: center; gap: 4vh; }
+  .loading-settings { padding: 1.4vh 2.4vw; border: 1px solid #000; border-radius: 99px; background: #434b2e; color: #f6f1ed; font: inherit; font-size: clamp(1rem, 2.6vh, 1.3rem); cursor: pointer; }
   .loading-indicator .loading-spinner { width: 64px; height: 64px; border: 6px solid var(--forest-border); border-top-color: var(--moss); border-radius: 50%; animation: loading-spin 0.9s linear infinite; }
   @keyframes loading-spin { to { transform: rotate(360deg); } }
   body { background: radial-gradient(ellipse at 50% -10%, #4d342d, var(--forest-deep) 70%) var(--forest-deep); color: #fff; font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
@@ -40,7 +42,10 @@
   /* Plusknop en QR-popup */
   .svg-icon { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
   /* Knoppen onderaan de popup van een evenement: info, toevoegen (midden) en alle evenementen */
-  .dialog-actions { position: absolute; left: 50%; bottom: 2.5vh; z-index: 2; display: flex; align-items: center; gap: 18px; transform: translateX(-50%); }
+  .dialog-actions { position: absolute; left: 0; right: 0; bottom: 2.5vh; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 2.5vw; pointer-events: none; }
+  .dialog-actions-start { display: flex; align-items: center; gap: 18px; }
+  .dialog-actions-end { display: flex; justify-content: flex-end; }
+  .dialog-actions .dialog-action { pointer-events: auto; }
   .dialog-action { display: grid; place-items: center; width: max(48px, 6.5vh); height: max(48px, 6.5vh); padding: 0; border: 0; border-radius: 50%;
     background: var(--moss); color: #0e1a13; box-shadow: 0 4px 14px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dialog-action.add { width: max(58px, 8vh); height: max(58px, 8vh); }
@@ -67,7 +72,7 @@
   .tile-price { font-size: max(14px, 9cqmin); font-weight: 700; color: #fff; white-space: nowrap; }
 
   /* Popups */
-  .event-dialog { position: fixed; inset: 0; padding: 24px; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); }
+  .event-dialog { position: fixed; inset: 0; z-index: 20; padding: 24px; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); }
   .event-dialog.open { display: flex; }
   .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1200px, 96vw); height: min(78vh, 760px); margin-bottom: 11vh;
     background: var(--popup-background); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
@@ -88,6 +93,16 @@
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
     border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
   .dialog-close .svg-icon { filter: drop-shadow(0 1px 3px rgba(0,0,0,.9)); } /* kruisje blijft leesbaar zonder achtergrond */
+  /* Instellingen van de fotolijst */
+  .settings-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .settings-group { padding: 2vh 0; border-bottom: 1px solid rgba(183,217,154,.25); }
+  .settings-label { margin-bottom: 1.2vh; font-size: clamp(1rem, 2.6vh, 1.3rem); font-weight: 400; color: #e3e6c4; }
+  .settings-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .settings-button { padding: 1.2vh 1.8vw; border: 1px solid #000; border-radius: 99px; background: #434b2e; color: #f6f1ed; font: inherit; font-size: clamp(1rem, 2.6vh, 1.3rem); cursor: pointer; }
+  .settings-button.selected { background: #b9d79a; color: #1c2110; }
+  .settings-slider { flex: 1; min-width: 160px; accent-color: #b9d79a; }
+  .settings-value, .settings-network, .settings-message, .settings-unavailable { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--cream); }
+  .settings-message { min-height: 1.5em; padding-top: 1.5vh; color: var(--moss); }
   .dialog-close .svg-icon { width: 44%; height: 44%; }
   /* Drankjes: alle zes zichtbaar, alleen de gekozen zijn gevuld */
   .drink-list { display: flex; flex-wrap: wrap; gap: 1vh 1vw; padding: 0; list-style: none; }
@@ -105,6 +120,8 @@
   .tab { margin-bottom: -1px; padding: 1vh 1vw 1.4vh; border: 0; border-bottom: 3px solid transparent; background: none; color: #e3e6c4; font: inherit; font-size: clamp(1rem, 2.8vh, 1.4rem); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tab[aria-selected="true"] { border-bottom-color: var(--moss); color: var(--moss); }
   .tab:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .info-photo { float: left; width: min(40%, 380px); margin: 0 2vw 1.5vh 0; border: 1.5px solid var(--forest-border); border-radius: calc(var(--tile-radius) / 2); }
+  .info-photo[hidden] { display: none; }
   .tab-panel { flex: 1; min-height: 0; overflow-y: auto; font-size: clamp(1rem, 2.8vh, 1.4rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; -webkit-overflow-scrolling: touch; }
   /* Alle evenementen als tabel */
   .table-card { position: relative; display: flex; flex-direction: column; width: min(1100px, 94vw); height: min(84vh, 700px); padding: 4vh 2.5vw 2vh;
@@ -170,7 +187,7 @@
 </style>
 </head>
 <body>
-<div class="loading-indicator" id="loading-indicator"><div class="loading-spinner"></div></div>
+<div class="loading-indicator" id="loading-indicator"><div class="loading-spinner"></div><button class="loading-settings" id="loading-settings">Instellingen</button></div>
 <main class="events-page">
   <div class="events-body" id="events-body">
     <section class="featured-section" id="featured-event"></section>
@@ -188,6 +205,45 @@
     <h2 class="info-title" id="info-title">Bosboom</h2>
     <div class="tab-list" id="info-tabs" role="tablist"></div>
     <div class="tab-panel" id="info-panel" role="tabpanel" tabindex="0"></div>
+  </div>
+</div>
+
+<div class="event-dialog" id="settings-dialog">
+  <div class="info-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <button class="dialog-close" aria-label="Sluiten"><svg class="svg-icon symbol-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <h2 class="info-title" id="settings-title">Instellingen</h2>
+    <p class="settings-unavailable" id="settings-unavailable" hidden>Deze instellingen werken alleen op de fotolijst zelf.</p>
+    <div class="settings-body" id="settings-body">
+      <section class="settings-group settings-brightness">
+        <h3 class="settings-label">Helderheid</h3>
+        <div class="settings-row">
+          <button class="settings-button" id="brightness-auto">Automatisch</button>
+          <input class="settings-slider" id="brightness-slider" type="range" min="10" max="100" step="5" value="100" aria-label="Helderheid">
+          <output class="settings-value" id="brightness-value"></output>
+        </div>
+      </section>
+      <section class="settings-group settings-sleep">
+        <h3 class="settings-label">Scherm uit (gaat daarna vanzelf weer aan)</h3>
+        <div class="settings-row">
+          <button class="settings-button" data-minutes="15">15 minuten</button>
+          <button class="settings-button" data-minutes="60">1 uur</button>
+          <button class="settings-button" data-minutes="480">8 uur</button>
+        </div>
+      </section>
+      <section class="settings-group settings-wifi">
+        <h3 class="settings-label">Wifi</h3>
+        <div class="settings-row">
+          <span class="settings-network" id="wifi-network"></span>
+          <button class="settings-button" id="wifi-toggle"></button>
+          <button class="settings-button" id="wifi-change">Ander netwerk kiezen</button>
+        </div>
+      </section>
+      <section class="settings-group settings-restart">
+        <h3 class="settings-label">Fotolijst</h3>
+        <div class="settings-row"><button class="settings-button" id="frame-restart">Herstarten</button></div>
+      </section>
+      <p class="settings-message" id="settings-message" role="status"></p>
+    </div>
   </div>
 </div>
 
@@ -225,9 +281,14 @@
     </div>
   </div>
   <div class="dialog-actions">
-    <button class="dialog-action info" id="action-info" aria-label="Info over het huis" title="Info over het huis"><svg class="svg-icon symbol-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg></button>
+    <div class="dialog-actions-start">
+      <button class="dialog-action info" id="action-info" aria-label="Info over het huis" title="Info over het huis"><svg class="svg-icon symbol-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg></button>
+      <button class="dialog-action settings" id="action-settings" aria-label="Instellingen" title="Instellingen"><svg class="svg-icon symbol-settings" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </div>
     <button class="dialog-action add" id="action-add" aria-label="Evenement toevoegen" title="Evenement toevoegen"><svg class="svg-icon symbol-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
-    <button class="dialog-action all" id="action-all" aria-label="Alle evenementen" title="Alle evenementen"><svg class="svg-icon symbol-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+    <div class="dialog-actions-end">
+      <button class="dialog-action all" id="action-all" aria-label="Alle evenementen" title="Alle evenementen"><svg class="svg-icon symbol-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+    </div>
   </div>
 </div>
 
@@ -246,7 +307,7 @@ const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8, SMAL
 
 const $ = id => document.getElementById(id);
 const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomingEvents = $('upcoming-events');
-const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), infoDialog = $('info-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
+const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), infoDialog = $('info-dialog'), settingsDialog = $('settings-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
 const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
 const shortDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -406,11 +467,12 @@ function showDialog(dialog) {
   (dialog.querySelector('.dialog-close') || dialog).focus?.({ preventScroll: true });
 }
 const closeDialogs = () => {
-  [eventDialog, qrDialog, tableDialog, infoDialog].forEach(dialog => dialog.classList.remove('open')); 
+  [eventDialog, qrDialog, tableDialog, infoDialog, settingsDialog].forEach(dialog => dialog.classList.remove('open')); 
   focusBeforeDialog?.focus?.({ preventScroll: true }); focusBeforeDialog = null;
 };
 qrDialog.onclick = closeDialogs;
 infoDialog.onclick = click => { if (click.target === infoDialog) closeDialogs(); };
+settingsDialog.onclick = click => { if (click.target === settingsDialog) closeDialogs(); };
 tableDialog.onclick = click => { if (click.target === tableDialog) closeDialogs(); };
 eventDialog.onclick = click => { if (click.target === eventDialog) closeDialogs(); };
 document.querySelectorAll('.dialog-close').forEach(button => { button.onclick = closeDialogs; });
@@ -441,9 +503,11 @@ if (!houseInfo.length) houseInfo = [
   { title: 'Huisregels', text: 'Hier komen de huisregels.' }
 ];
 const infoTabs = $('info-tabs'), infoPanel = $('info-panel');
+// Foto 'huis.jpg' staat links in het tekstvak, de tekst loopt eromheen; zonder bestand blijft ze verborgen
+const infoPhoto = element('img', 'info-photo'); infoPhoto.alt = 'Het huis'; infoPhoto.hidden = true; infoPhoto.onload = () => { infoPhoto.hidden = false; }; infoPhoto.src = 'huis.jpg';
 function selectInfoTab(index) {
   infoTabs.querySelectorAll('.tab').forEach((tab, number) => { tab.setAttribute('aria-selected', String(number === index)); tab.tabIndex = number === index ? 0 : -1; });
-  infoPanel.textContent = houseInfo[index].text; infoPanel.scrollTop = 0;
+  infoPanel.textContent = houseInfo[index].text; infoPanel.prepend(infoPhoto); infoPanel.scrollTop = 0;
 }
 function buildInfoTabs() {
   infoTabs.replaceChildren(...houseInfo.map((info, index) => {
@@ -468,6 +532,51 @@ $('action-info').onclick = () => { closeDialogs(); selectInfoTab(0); showDialog(
 // Knoppen onderaan de popup: evenement toevoegen (QR) en alle evenementen
 $('action-add').onclick = () => { closeDialogs(); showDialog(qrDialog); };
 $('action-all').onclick = () => { closeDialogs(); openTable(); };
+
+// Instellingen van de fotolijst: een klein programma op de lijst zelf (127.0.0.1) voert ze uit
+const FRAME_URL = 'http://127.0.0.1:8765';
+async function frameCall(path) {
+  const response = await fetch(FRAME_URL + path, { signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+function showSettingsMessage(text) { $('settings-message').textContent = text; }
+function applySettingsStatus(status) {
+  const auto = status.brightness === 'auto';
+  $('brightness-auto').classList.toggle('selected', auto);
+  if (!auto) $('brightness-slider').value = status.brightness;
+  $('brightness-value').textContent = auto ? '' : status.brightness + '%';
+  $('wifi-network').textContent = status.wifi ? (status.network ? 'Verbonden met ' + status.network : 'Wifi staat aan') : 'Wifi staat uit';
+  $('wifi-toggle').textContent = status.wifi ? 'Wifi uitzetten' : 'Wifi aanzetten';
+  $('wifi-toggle').dataset.on = status.wifi ? '0' : '1';
+}
+async function openSettings() {
+  closeDialogs(); showSettingsMessage(''); showDialog(settingsDialog);
+  try {
+    applySettingsStatus(await frameCall('/status'));
+    $('settings-body').hidden = false; $('settings-unavailable').hidden = true;
+  } catch {
+    $('settings-body').hidden = true; $('settings-unavailable').hidden = false;
+  }
+}
+async function changeSetting(path, message) {
+  try { await frameCall(path); showSettingsMessage(message); applySettingsStatus(await frameCall('/status')); }
+  catch { showSettingsMessage('Dat lukte niet.'); }
+}
+$('action-settings').onclick = openSettings;
+$('loading-settings').onclick = openSettings;
+$('brightness-auto').onclick = () => changeSetting('/brightness?value=auto', 'Helderheid volgt weer de tijd.');
+$('brightness-slider').onchange = event => changeSetting('/brightness?value=' + event.target.value, 'Helderheid ingesteld.');
+$('brightness-slider').oninput = event => { $('brightness-value').textContent = event.target.value + '%'; };
+settingsDialog.querySelectorAll('[data-minutes]').forEach(button => { button.onclick = () => changeSetting('/screen-off?minutes=' + button.dataset.minutes, 'Het scherm gaat uit.'); });
+$('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.');
+$('wifi-change').onclick = () => changeSetting('/wifi-settings', 'De wifi-instellingen van Android openen. Na 3 minuten gaat de lijst vanzelf terug.');
+let restartTimer;
+$('frame-restart').onclick = event => {
+  if (!restartTimer) { event.target.textContent = 'Tik nogmaals om te herstarten'; restartTimer = setTimeout(() => { restartTimer = null; event.target.textContent = 'Herstarten'; }, 4000); return; }
+  clearTimeout(restartTimer); restartTimer = null; event.target.textContent = 'Herstarten';
+  changeSetting('/reboot', 'De fotolijst herstart.');
+};
 
 // Zonder aanraking: popups dicht en de kleine tegels weer naar het begin
 let idleTimer;
