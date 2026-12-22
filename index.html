@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b140f">
 <link rel="icon" href="data:,">
@@ -14,7 +14,7 @@
   :root {
     --forest-deep: #0b140f; --forest-card: #14241b; --forest: #1e3a2a; --forest-light: #2f5d3f; --forest-border: #2e6342;
     --moss: #b7d99a; --sage: #9db8a3; --cream: #f4f1e1;
-    --tile-radius: 26px; --gap: 12px; --page-padding: 14px;
+    --tile-radius: 26px; --gap: 12px; --page-padding: 0px;
   }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
@@ -22,15 +22,15 @@
   .events-page { height: 100vh; height: 100dvh; padding: var(--page-padding); }
 
   /* Indeling: grote tegel links, kolom met vierkante tegels rechts (drie passen precies onder elkaar) */
-  .events-body { --tile-side: calc((100vh - 52px) / 3); height: 100%; display: grid; grid-template-columns: 1fr var(--tile-side); gap: var(--gap); }
+  .events-body { --tile-side: calc((100vh - 2 * var(--page-padding) - 2 * var(--gap)) / 3); height: 100%; display: grid; grid-template-columns: 1fr var(--tile-side); gap: var(--gap); }
   /* Meer dan drie kleine tegels: iets kleiner, zodat een randje van de vierde tegel in beeld blijft als hint */
-  .events-body.has-more { --tile-side: calc((100vh - 64px) / 3.15); }
+  .events-body.has-more { --tile-side: calc((100vh - 2 * var(--page-padding) - 3 * var(--gap)) / 3.4); }
   .featured-section, .upcoming-section { min-height: 0; }
   .featured-section .event-tile { width: 100%; height: 100%; }
   .upcoming-section { display: flex; flex-direction: column; gap: var(--gap); overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
     -webkit-overflow-scrolling: touch; scroll-snap-type: y proximity; }
   .upcoming-section::-webkit-scrollbar { display: none; }
-  .has-more .upcoming-section { scroll-padding-top: calc(1.5vh + var(--gap)); }
+  .has-more .upcoming-section { scroll-padding-top: calc(var(--tile-side) / 5); } /* na het scrollen blijft de onderste 20% van de vorige tegel in beeld */
   .upcoming-section .event-tile { flex: none; width: var(--tile-side); height: var(--tile-side); scroll-snap-align: start; }
   .events-empty { color: #888; font-size: 3vh; text-align: center; padding-top: 10vh; }
 
@@ -66,9 +66,9 @@
   /* Popups */
   .event-dialog { position: fixed; inset: 0; padding: 24px; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); }
   .event-dialog.open { display: flex; }
-  .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1040px, 94vw); height: min(74vh, 640px); margin-bottom: 11vh;
+  .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1200px, 96vw); height: min(78vh, 760px); margin-bottom: 11vh;
     background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
-  .dialog-card.no-photo { grid-template-columns: 1fr; width: min(640px, 94vw); height: auto; max-height: 74vh; }
+  .dialog-card.no-photo { grid-template-columns: 1fr; width: min(720px, 96vw); height: auto; max-height: 78vh; }
   .dialog-photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--forest); }
   .dialog-card.no-photo .dialog-photo { display: none; }
   .dialog-body { min-width: 0; display: flex; flex-direction: column; gap: 3vh; padding: 5vh 3.5vw 4vh; overflow-y: auto; }
@@ -111,11 +111,32 @@
   .events-table .cell { padding: 2vh 1vw; border-bottom: 1px solid rgba(183,217,154,.15); color: var(--cream); }
   .events-table .cell.date, .events-table .cell.time { color: var(--moss); white-space: nowrap; }
   .events-table .cell.title { font-weight: 700; }
-  .events-table .cell.price { text-align: right; white-space: nowrap; }
-  .events-table .column-header.price { text-align: right; }
+  .events-table .cell.unfilled { color: #6f7f74; }
   .events-table .table-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .events-table .table-row:active { background: rgba(183,217,154,.12); }
   .events-table .empty-cell { color: #888; text-align: center; }
+  /* Tegels vierkant en tot de schermranden */
+  .featured-section .event-tile { border: 0; border-right: 3px solid var(--forest-light); border-radius: 0; } /* grote tegel: vierkant, dikke scheidingslijn naar de kleine tegels */
+  .events-body { background: var(--forest-deep); }
+  @media (min-width: 761px) { .events-page { padding-right: var(--gap); } } /* ruimte tussen de kleine tegels en de rechterschermrand */ /* donkere achtergrond, zodat de scrollvervaging naar donker loopt en niet naar de groene rand */
+  /* Datum en tijd als schuine sticker */
+  .tile-date { display: inline-block; margin-top: .3em; padding: .1em .6em; border-radius: 99px; background: var(--moss); color: #10200f;
+    font-size: .92em; font-weight: 700; white-space: nowrap; text-shadow: none; transform: rotate(-2deg); }
+  /* Alle gegevens op de tegel als stickers, elk met eigen kleur en kanteling */
+  .tile-title, .tile-place, .tile-date, .tile-price { box-shadow: 0 2px 5px rgba(0,0,0,.55); text-shadow: none; color: #10200f; }
+  .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: var(--forest-light); color: #fff; line-height: 1.15; }
+  /* Kleine tegels: titel over de volle breedte van de tegel, tekst in het midden */
+  .upcoming-section .tile-title { align-self: stretch; margin: -6cqmin -6cqmin 0; max-width: none; border-radius: 0; text-align: center; }
+  /* Diepte: de kleine tegel ligt verdiept (schaduw aan de binnenkant), de titelband ligt er los bovenop */
+  .upcoming-section .event-tile { box-shadow: 0 2px 0 rgba(183,217,154,.25); } /* lichte rand onder de tegel: ligt ingezakt in het vlak */
+  .upcoming-section .tile-overlay { box-shadow: inset 0 14px 26px rgba(0,0,0,.85), inset 0 0 20px rgba(0,0,0,.65), inset 0 -1px 0 rgba(183,217,154,.2); }
+  .upcoming-section .tile-title { background: linear-gradient(#5aa06b, #2f5d3f 70%); box-shadow: 0 9px 18px rgba(0,0,0,.9), 0 2px 4px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.35); }
+  .tile-place { width: fit-content; margin-bottom: .35em; padding: .1em .55em; border-radius: .4em; background: var(--sage); font-weight: 700; transform: rotate(1.5deg); }
+  .tile-price { padding: .15em .6em; border-radius: 99px; background: #f2d58a; transform: rotate(3deg); }
+  .tile-place:empty, .tile-price:empty { display: none; }
+  .tile-details { font-size: max(10px, 4.5cqmin); }
+  .tile-price { font-size: max(11px, 6.7cqmin); }
+  .tile-title { font-size: max(13px, 9cqmin); }
   @media (max-width: 760px) {
     /* Telefoon: één lange rij, alle tegels even groot, eerstvolgende evenement bovenaan */
     body { height: auto; min-height: 100dvh; overflow: auto; }
@@ -123,7 +144,7 @@
     .events-body, .events-body.has-more { --tile-side: calc(100vw - 2 * var(--page-padding)); grid-template-columns: 1fr; height: auto; }
     .featured-section .event-tile { width: var(--tile-side); height: var(--tile-side); }
     .upcoming-section { overflow: visible; scroll-snap-type: none; }
-    .dialog-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 74vh; }
+    .dialog-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 78vh; }
     .dialog-card.no-photo { grid-template-rows: none; }
   }
 </style>
@@ -157,7 +178,6 @@
       <table class="events-table">
         <thead><tr>
           <th class="column-header date">Datum</th><th class="column-header time">Tijd</th><th class="column-header title">Evenement</th>
-          <th class="column-header room">Ruimte</th><th class="column-header price">Prijs</th>
         </tr></thead>
         <tbody id="events-table-body"></tbody>
       </table>
@@ -266,9 +286,20 @@ function showEvents(events) {
     upcomingEvents.replaceChildren(...upcoming.slice(1).map(event => buildTile(event, false)));
   }
   eventsBody.classList.toggle('has-more', upcoming.length - 1 > 3);
+  fitTitles();
   updateScrollFade();
   preloadLargePhotos(upcoming);
 }
+
+// Titel (tegel en popup) die niet past (te lang woord of meer dan drie regels): lettertype kleiner tot hij past
+function fitTitles() {
+  document.querySelectorAll('.tile-title, .dialog-name').forEach(title => {
+    title.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(title).fontSize);
+    while (size > 9 && (title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight)) title.style.fontSize = --size + 'px';
+  });
+}
+addEventListener('resize', fitTitles);
 
 // Foto's alvast ophalen, één voor één: kleine van alle evenementen (voor offline, de service worker bewaart ze) en grote van de eerste, zodat de popup direct opent
 function preloadLargePhotos(events) {
@@ -320,6 +351,7 @@ function openDialog(event) {
   $('dialog-price-row').hidden = !event.price;
   $('dialog-description').textContent = event.description || '';
   showDialog(eventDialog);
+  fitTitles(); // pas meten als de popup zichtbaar is
 }
 
 // Drankjes: naam zoals in het formulier -> icoon; tweede waarde = alleen lijn (niet gevuld)
@@ -364,13 +396,13 @@ document.onkeydown = key => { if (key.key === 'Escape') closeDialogs(); };
 function openTable() {
   const rows = upcomingList.map(event => {
     const row = element('tr', 'table-row');
-    [['date', dateLabel(event.date)], ['time', event.time], ['title', event.title], ['room', event.place || ''], ['price', event.price]]
-      .forEach(([name, text]) => row.append(element('td', 'cell ' + name, text)));
+    [['date', dateLabel(event.date)], ['time', event.time], ['title', event.title]]
+      .forEach(([name, text]) => row.append(element('td', 'cell ' + name + (text ? '' : ' unfilled'), text || '–'))); // leeg: grijs streepje
     row.onclick = () => { closeDialogs(); openDialog(event); };
     return row;
   });
   if (!rows.length) {
-    const empty = element('td', 'cell empty-cell', 'Geen aankomende evenementen'); empty.colSpan = 5;
+    const empty = element('td', 'cell empty-cell', 'Geen aankomende evenementen'); empty.colSpan = 3;
     const row = element('tr', 'empty-row'); row.append(empty); rows.push(row);
   }
   $('events-table-body').replaceChildren(...rows);
