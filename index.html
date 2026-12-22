@@ -49,10 +49,10 @@
 
   /* Tegel */
   .event-tile { position: relative; padding: 0; border: 0; border-radius: var(--tile-radius); overflow: hidden;
-    background: var(--forest); color: var(--cream); font: inherit; text-align: left; outline: none; cursor: pointer;
+    background: #434b2e; isolation: isolate; color: var(--cream); font: inherit; text-align: left; outline: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent; container-type: size; }
   .event-tile:focus-visible, .dialog-action:focus-visible, .dialog-close:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
-  .event-tile.first-event { background: var(--forest-light); }
+  .event-tile.first-event { background: #434b2e; }
   .tile-photo { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; }
   .tile-overlay { position: absolute; inset: -1px; background: linear-gradient(to bottom, rgba(4,14,8,.8), rgba(4,14,8,.14) 50%, rgba(4,14,8,.9)); }
   .tile-content { position: absolute; inset: 0; padding: 6cqmin; display: flex; flex-direction: column; justify-content: space-between;
@@ -138,8 +138,8 @@
   .tile-details { font-size: max(10px, 4.5cqmin); }
   .tile-price { font-size: max(11px, 6.7cqmin); }
   .tile-overlay { display: none; }
-  .upcoming-section .event-tile { box-shadow: inset 0 3px 6px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.15); } /* tegel ligt licht ingezakt */
-  .upcoming-section .tile-title { box-shadow: 0 4px 8px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18); } /* titel staat los van de tegel */ /* geen donkere laag over de foto's: titel, plaats, datum en prijs hebben eigen vlakken */
+  .upcoming-section .event-tile { box-shadow: inset 0 6px 12px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.35); } /* tegel ligt licht ingezakt */
+  .upcoming-section .tile-title { box-shadow: 0 7px 14px rgba(0,0,0,.7), 0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); } /* titel staat los van de tegel */ /* geen donkere laag over de foto's: titel, plaats, datum en prijs hebben eigen vlakken */
   .upcoming-section .tile-footer { display: none; } /* kleine tegels: alleen de titel, rest staat in de popup */
   .tile-title { font-size: max(13px, 9cqmin); }
   @media (max-width: 760px) {
