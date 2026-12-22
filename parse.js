@@ -53,4 +53,9 @@ function parseEvents(csvText) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents };
+// Tabblad "Huisinfo": kolom 1 = naam van het tabblad, kolom 2 = tekst (kopregel eerst); rijen zonder naam of tekst vallen af
+function parseInfo(csvText) {
+  return parseCsv(csvText).slice(1).flatMap(([title = '', text = '']) => title.trim() && text.trim() ? [{ title: title.trim(), text: text.trim() }] : []);
+}
+
+if (typeof module !== 'undefined') module.exports = { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents, parseInfo };

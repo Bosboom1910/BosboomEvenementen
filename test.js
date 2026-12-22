@@ -1,6 +1,6 @@
 // Draaien: node test.js
 const assert = require('assert');
-const { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents } = require('./parse.js');
+const { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents, parseInfo } = require('./parse.js');
 
 assert.deepStrictEqual(parseDutchDateTime('23-12-2026 9:00:00'), { date: '2026-12-23', time: '09:00' });
 assert.deepStrictEqual(parseDutchDateTime('3-1-2027'), { date: '2027-01-03', time: '' });
@@ -34,4 +34,7 @@ assert.strictEqual(events[0].drinks, ''); // oude rijen zonder de extra kolommen
 const mirrored = parseEvents('Tijdstempel,Pincode,Voor wie is het?,Wat is het?,In welke ruimte is het evenement?,Wanneer is het evenement?,Dranken voor het evenement,Omschrijving van evenement,Foto van het evenement,Prijs\nx,,Huisgenoten,Quiz,Boven,23-12-2026 9:00:00,Thee,Leuk,,3\n');
 assert.deepStrictEqual([mirrored[0].title, mirrored[0].place, mirrored[0].time, mirrored[0].audience, mirrored[0].drinks, mirrored[0].price], ['Quiz', 'Boven', '09:00', 'Huisgenoten', 'Thee', '€ 3']);
 assert.deepStrictEqual(parseEvents('<html>foutpagina</html>'), []);
+const info = parseInfo('Tabblad,Tekst\nHet huis,"Regel 1\n\nRegel 2"\nLeeg,\n,Zonder naam\nHuisregels,Geen lawaai\n');
+assert.deepStrictEqual(info, [{ title: 'Het huis', text: 'Regel 1\n\nRegel 2' }, { title: 'Huisregels', text: 'Geen lawaai' }]);
+assert.deepStrictEqual(parseInfo('<html>fout</html>'), []);
 console.log('alle tests ok');

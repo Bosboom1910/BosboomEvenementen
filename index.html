@@ -32,34 +32,23 @@
   .upcoming-section::-webkit-scrollbar { display: none; }
   .has-more .upcoming-section { scroll-padding-top: calc(1.5vh + var(--gap)); }
   .upcoming-section .event-tile { flex: none; width: var(--tile-side); height: var(--tile-side); scroll-snap-align: start; }
-  /* Onderste kleine tegel laat rechtsonder ruimte voor de menuknop */
-  .upcoming-section .event-tile:last-child .tile-footer { padding-right: max(44px, 6vh); }
   .events-empty { color: #888; font-size: 3vh; text-align: center; padding-top: 10vh; }
 
   /* Plusknop en QR-popup */
   .svg-icon { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-  /* Menuknop: bij openen wordt hij gevuld en schuiven de actieknoppen (ook gevuld) naar boven uit */
-  .menu-button { --fab-size: max(48px, 6.5vh); position: fixed; bottom: 14px; right: 14px; z-index: 7; display: grid; place-items: center; width: var(--fab-size); height: var(--fab-size); padding: 0;
-    border-radius: 50%; border: 0; background: var(--moss); color: #0e1a13; box-shadow: 0 4px 14px rgba(0,0,0,.5); cursor: pointer;
-    -webkit-tap-highlight-color: transparent; }
-  .menu-actions { position: fixed; bottom: 14px; right: 14px; z-index: 6; width: max(48px, 6.5vh); height: max(48px, 6.5vh); pointer-events: none; }
-  .menu-action { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none;
-    color: var(--cream); font: inherit; font-size: clamp(1rem, 2.6vh, 1.25rem); white-space: nowrap; cursor: pointer; opacity: 0;
-    -webkit-tap-highlight-color: transparent; }
-  .menu-action { visibility: hidden; transition: transform .22s ease, opacity .18s ease, visibility 0s .22s; }
-  .menu-actions.open { pointer-events: auto; }
-  .menu-actions.open .menu-action { visibility: visible; transition-delay: 0s; }
-  .menu-actions.open .menu-action { opacity: 1; transform: translateY(calc(var(--step) * (max(48px, 6.5vh) + 16px) * -1)); }
-  .action-circle { display: grid; place-items: center; width: max(48px, 6.5vh); height: max(48px, 6.5vh); border-radius: 50%; background: var(--moss); color: #0e1a13; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
-  .action-circle .svg-icon { width: 50%; height: 50%; }
-  .action-label { text-shadow: 0 1px 4px #000, 0 0 12px rgba(0,0,0,.9); font-weight: 600; }
+  /* Knoppen onderaan de popup van een evenement: info, toevoegen (midden) en alle evenementen */
+  .dialog-actions { position: absolute; left: 50%; bottom: 2.5vh; z-index: 2; display: flex; align-items: center; gap: 18px; transform: translateX(-50%); }
+  .dialog-action { display: grid; place-items: center; width: max(48px, 6.5vh); height: max(48px, 6.5vh); padding: 0; border: 0; border-radius: 50%;
+    background: var(--moss); color: #0e1a13; box-shadow: 0 4px 14px rgba(0,0,0,.5); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dialog-action.add { width: max(58px, 8vh); height: max(58px, 8vh); }
+  .dialog-action .svg-icon { width: 50%; height: 50%; }
   .qr-code { width: min(65vh, 80vw); height: min(65vh, 80vw); padding: 2.5vh; background: #fff; border-radius: 28px; }
 
   /* Tegel */
   .event-tile { position: relative; padding: 0; border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden;
     background: var(--forest); color: var(--cream); font: inherit; text-align: left; outline: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent; container-type: size; }
-  .event-tile:focus-visible, .menu-button:focus-visible, .menu-action:focus-visible .action-circle, .dialog-close:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .event-tile:focus-visible, .dialog-action:focus-visible, .dialog-close:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
   .event-tile.first-event { background: var(--forest-light); }
   .tile-photo { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; }
   .tile-overlay { position: absolute; inset: -1px; background: linear-gradient(to bottom, rgba(4,14,8,.8), rgba(4,14,8,.14) 50%, rgba(4,14,8,.9)); }
@@ -77,9 +66,9 @@
   /* Popups */
   .event-dialog { position: fixed; inset: 0; padding: 24px; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); }
   .event-dialog.open { display: flex; }
-  .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1040px, 94vw); height: min(82vh, 660px);
+  .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1040px, 94vw); height: min(74vh, 640px); margin-bottom: 11vh;
     background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
-  .dialog-card.no-photo { grid-template-columns: 1fr; width: min(640px, 94vw); height: auto; max-height: 86vh; }
+  .dialog-card.no-photo { grid-template-columns: 1fr; width: min(640px, 94vw); height: auto; max-height: 74vh; }
   .dialog-photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--forest); }
   .dialog-card.no-photo .dialog-photo { display: none; }
   .dialog-body { min-width: 0; display: flex; flex-direction: column; gap: 3vh; padding: 5vh 3.5vw 4vh; overflow-y: auto; }
@@ -102,6 +91,15 @@
   .drink-item.selected .drink-icon { fill: currentColor; fill-opacity: .85; }
   .drink-icon .outline-only { fill: none; }
   .drink-item.selected .drink-icon .crease { stroke: var(--forest-card); }
+  /* Info over het huis, met tabbladen */
+  .info-card { position: relative; display: flex; flex-direction: column; width: min(760px, 94vw); height: min(70vh, 560px); padding: 4vh 2.5vw 3vh;
+    background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
+  .info-title { margin-bottom: 2vh; padding-right: 60px; font-size: clamp(1.5rem, 4.5vh, 2.4rem); color: var(--cream); }
+  .tab-list { display: flex; gap: 1.5vw; margin-bottom: 2.5vh; border-bottom: 1px solid rgba(183,217,154,.25); }
+  .tab { margin-bottom: -1px; padding: 1vh 1vw 1.4vh; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--sage); font: inherit; font-size: clamp(1rem, 2.8vh, 1.4rem); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tab[aria-selected="true"] { border-bottom-color: var(--moss); color: var(--moss); }
+  .tab:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .tab-panel { flex: 1; min-height: 0; overflow-y: auto; font-size: clamp(1rem, 2.8vh, 1.4rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; -webkit-overflow-scrolling: touch; }
   /* Alle evenementen als tabel */
   .table-card { position: relative; display: flex; flex-direction: column; width: min(1100px, 94vw); height: min(84vh, 700px); padding: 4vh 2.5vw 2vh;
     background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
@@ -121,11 +119,11 @@
   @media (max-width: 760px) {
     /* Telefoon: één lange rij, alle tegels even groot, eerstvolgende evenement bovenaan */
     body { height: auto; min-height: 100dvh; overflow: auto; }
-    .events-page { height: auto; padding-bottom: calc(max(48px, 6.5vh) + 30px); }
+    .events-page { height: auto; }
     .events-body, .events-body.has-more { --tile-side: calc(100vw - 2 * var(--page-padding)); grid-template-columns: 1fr; height: auto; }
     .featured-section .event-tile { width: var(--tile-side); height: var(--tile-side); }
     .upcoming-section { overflow: visible; scroll-snap-type: none; }
-    .dialog-card { grid-template-columns: 1fr; grid-template-rows: 38vh 1fr; height: 88vh; }
+    .dialog-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 74vh; }
     .dialog-card.no-photo { grid-template-rows: none; }
   }
 </style>
@@ -138,14 +136,17 @@
   </div>
 </main>
 
-<button class="menu-button" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu-actions"><svg class="svg-icon symbol-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<div class="menu-actions" id="menu-actions">
-  <button class="menu-action" id="menu-add" style="--step: 1"><span class="action-label">Evenement toevoegen</span><span class="action-circle"><svg class="svg-icon symbol-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
-  <button class="menu-action" id="menu-all" style="--step: 2"><span class="action-label">Alle evenementen</span><span class="action-circle"><svg class="svg-icon symbol-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span></button>
-</div>
-
 <div class="event-dialog" id="qr-dialog" role="dialog" aria-modal="true" aria-label="QR-code">
   <img class="qr-code" src="qr.svg" loading="lazy" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
+</div>
+
+<div class="event-dialog" id="info-dialog">
+  <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <button class="dialog-close" aria-label="Sluiten"><svg class="svg-icon symbol-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <h2 class="info-title" id="info-title">Bosboom</h2>
+    <div class="tab-list" id="info-tabs" role="tablist"></div>
+    <div class="tab-panel" id="info-panel" role="tabpanel" tabindex="0"></div>
+  </div>
 </div>
 
 <div class="event-dialog" id="table-dialog">
@@ -182,12 +183,20 @@
       </dl>
     </div>
   </div>
+  <div class="dialog-actions">
+    <button class="dialog-action info" id="action-info" aria-label="Info over het huis" title="Info over het huis"><svg class="svg-icon symbol-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg></button>
+    <button class="dialog-action add" id="action-add" aria-label="Evenement toevoegen" title="Evenement toevoegen"><svg class="svg-icon symbol-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+    <button class="dialog-action all" id="action-all" aria-label="Alle evenementen" title="Alle evenementen"><svg class="svg-icon symbol-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  </div>
 </div>
 
 <script src="parse.js"></script>
 <script>
 // Gepubliceerde CSV van het Sheet-tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto, prijs
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRGJrm0JBhsZrfroyLxNZQaQ2ipVSqiyBcVwsm_rqv-NFB4_yevPS3tir2x_qi7p9Ii4u2rc5pH5dwu/pub?gid=590451120&single=true&output=csv';
+// Gepubliceerde CSV van het Sheet-tabblad "Huisinfo": naam van het tabblad en tekst. Leeg = vaste teksten hieronder (HOUSE_INFO)
+const INFO_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQd6k_PwYrDwPMKzZqJsHyNalp4iV_mNDnmMtCEkcGwT32MwDdU2GJD1cCBscWNb-vFRYHDvcSbPe0v/pub?gid=0&single=true&output=csv';
+const INFO_CACHE_KEY = 'bosboom-info';
 const HOUSE_ADDRESS = 'Bosboomstraat 2c';
 const REFRESH_MINUTES = 5;
 const IDLE_SECONDS = 30; // zonder aanraking terug naar het startscherm
@@ -196,7 +205,7 @@ const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8, SMAL
 
 const $ = id => document.getElementById(id);
 const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomingEvents = $('upcoming-events');
-const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
+const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), infoDialog = $('info-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
 const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
 const shortDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -341,10 +350,11 @@ function showDialog(dialog) {
   (dialog.querySelector('.dialog-close') || dialog).focus?.({ preventScroll: true });
 }
 const closeDialogs = () => {
-  [eventDialog, qrDialog, tableDialog].forEach(dialog => dialog.classList.remove('open')); closeMenu();
+  [eventDialog, qrDialog, tableDialog, infoDialog].forEach(dialog => dialog.classList.remove('open')); 
   focusBeforeDialog?.focus?.({ preventScroll: true }); focusBeforeDialog = null;
 };
 qrDialog.onclick = closeDialogs;
+infoDialog.onclick = click => { if (click.target === infoDialog) closeDialogs(); };
 tableDialog.onclick = click => { if (click.target === tableDialog) closeDialogs(); };
 eventDialog.onclick = click => { if (click.target === eventDialog) closeDialogs(); };
 document.querySelectorAll('.dialog-close').forEach(button => { button.onclick = closeDialogs; });
@@ -367,13 +377,41 @@ function openTable() {
   showDialog(tableDialog);
 }
 
-// Menuknop: plusknop (QR) en alle evenementen
-const menuButton = $('menu-button'), menuActions = $('menu-actions');
-function closeMenu() { menuActions.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); }
-menuButton.onclick = () => { const open = menuActions.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); };
-$('menu-add').onclick = () => { closeMenu(); showDialog(qrDialog); };
-$('menu-all').onclick = () => { closeMenu(); openTable(); };
-document.addEventListener('pointerdown', click => { if (!menuActions.contains(click.target) && !menuButton.contains(click.target)) closeMenu(); });
+// Info over het huis: tabbladen uit de Sheet "Huisinfo"; zolang die er niet is gelden deze vaste teksten
+let houseInfo = (() => { try { return JSON.parse(localStorage.getItem(INFO_CACHE_KEY)) || []; } catch { return []; } })();
+if (!houseInfo.length) houseInfo = [
+  { title: 'Het huis', text: `Bosboomstraat 2c\n\nHier komt de tekst over het huis.` },
+  { title: 'Geschiedenis', text: 'Hier komt de geschiedenis van het huis.' },
+  { title: 'Huisregels', text: 'Hier komen de huisregels.' }
+];
+const infoTabs = $('info-tabs'), infoPanel = $('info-panel');
+function selectInfoTab(index) {
+  infoTabs.querySelectorAll('.tab').forEach((tab, number) => { tab.setAttribute('aria-selected', String(number === index)); tab.tabIndex = number === index ? 0 : -1; });
+  infoPanel.textContent = houseInfo[index].text; infoPanel.scrollTop = 0;
+}
+function buildInfoTabs() {
+  infoTabs.replaceChildren(...houseInfo.map((info, index) => {
+    const tab = element('button', 'tab', info.title); tab.setAttribute('role', 'tab'); tab.onclick = () => selectInfoTab(index);
+    tab.onkeydown = key => { const step = { ArrowRight: 1, ArrowLeft: -1 }[key.key]; if (!step) return; const next = (index + step + houseInfo.length) % houseInfo.length; selectInfoTab(next); infoTabs.children[next].focus(); };
+    return tab;
+  }));
+  selectInfoTab(0);
+}
+buildInfoTabs();
+async function refreshInfo() {
+  if (!INFO_CSV_URL) return;
+  try {
+    const response = await fetch(INFO_CSV_URL, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(response.status);
+    const fresh = parseInfo(await response.text());
+    if (fresh.length && JSON.stringify(fresh) !== JSON.stringify(houseInfo)) { houseInfo = fresh; try { localStorage.setItem(INFO_CACHE_KEY, JSON.stringify(fresh)); } catch { /* geen cache */ } buildInfoTabs(); }
+  } catch { /* geen verbinding: de laatste bekende tekst blijft staan */ }
+}
+$('action-info').onclick = () => { closeDialogs(); selectInfoTab(0); showDialog(infoDialog); };
+
+// Knoppen onderaan de popup: evenement toevoegen (QR) en alle evenementen
+$('action-add').onclick = () => { closeDialogs(); showDialog(qrDialog); };
+$('action-all').onclick = () => { closeDialogs(); openTable(); };
 
 // Zonder aanraking: popups dicht en de kleine tegels weer naar het begin
 let idleTimer;
@@ -395,6 +433,7 @@ async function refresh() {
     else console.warn('De Sheet gaf geen leesbare evenementen; de laatste bekende lijst blijft staan.');
   } catch { /* geen verbinding: de laatste bekende evenementen blijven staan */ }
   showEvents(events);
+  refreshInfo();
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // werkt ook zonder internet
