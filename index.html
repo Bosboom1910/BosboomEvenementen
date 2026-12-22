@@ -111,12 +111,12 @@ function photoUrl(link, size) {
   return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${size}` : '';
 }
 
-// "" -> geen label, 0 -> "Gratis", 2,5 -> "€ 2,50"
+// "" of 0 -> geen label (geen prijs betekent gratis), 2,5 -> "€ 2,50"
 function priceLabel(text) {
   if (!text.trim()) return '';
   const amount = Number(text.replace(',', '.'));
-  if (Number.isNaN(amount)) return text;
-  return amount === 0 ? 'Gratis' : '€ ' + amount.toLocaleString('nl-NL', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 });
+  if (Number.isNaN(amount)) return /^gratis$/i.test(text.trim()) ? '' : text;
+  return amount === 0 ? '' : '€ ' + amount.toLocaleString('nl-NL', { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 });
 }
 
 function element(tag, className, text) {
