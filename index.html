@@ -126,14 +126,12 @@
   .tile-date { display: inline-block; margin-top: .3em; padding: .1em .6em; border-radius: 99px; background: var(--moss); color: #10200f;
     font-size: .92em; font-weight: 700; white-space: nowrap; text-shadow: none; transform: rotate(-2deg); }
   /* Alle gegevens op de tegel als stickers, elk met eigen kleur en kanteling */
-  .tile-title, .tile-place, .tile-date, .tile-price { box-shadow: 0 2px 5px rgba(0,0,0,.55); text-shadow: none; color: #10200f; }
+  .tile-title, .tile-place, .tile-date, .tile-price { text-shadow: none; color: #10200f; }
   .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: var(--forest-light); color: #1c2110; line-height: 1.15; }
   /* Kleine tegels: titel over de volle breedte van de tegel, tekst in het midden */
   .upcoming-section .tile-title { align-self: stretch; margin: -6cqmin -6cqmin 0; max-width: none; border-radius: 0; text-align: center; }
   /* Diepte: de kleine tegel ligt verdiept (schaduw aan de binnenkant), de titelband ligt er los bovenop */
-  .upcoming-section .event-tile { box-shadow: 0 2px 0 rgba(183,217,154,.25); } /* lichte rand onder de tegel: ligt ingezakt in het vlak */
-  .upcoming-section .tile-overlay { box-shadow: inset 0 14px 26px rgba(0,0,0,.85), inset 0 0 20px rgba(0,0,0,.65), inset 0 -1px 0 rgba(183,217,154,.2); }
-  .upcoming-section .tile-title { background: linear-gradient(#bfc291, #AAAD7C 70%); box-shadow: 0 9px 18px rgba(0,0,0,.9), 0 2px 4px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.35); }
+  .upcoming-section .tile-title { background: linear-gradient(#bfc291, #AAAD7C 70%); }
   .tile-place { width: fit-content; margin-bottom: .35em; padding: .1em .55em; border-radius: .4em; background: var(--sage); font-weight: 700; transform: rotate(1.5deg); }
   .tile-price { padding: .15em .6em; border-radius: 99px; background: #f2d58a; transform: rotate(3deg); }
   .tile-place:empty, .tile-price:empty { display: none; }
