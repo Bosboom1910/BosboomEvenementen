@@ -14,6 +14,9 @@
   .event-date { width: 170px; color: #8ab4f8; font-size: 1.3rem; flex: none; }
   .event-name { font-size: 1.8rem; }
   .event-detail { color: #aaa; font-size: 1.1rem; }
+  .event-description { color: #ccc; font-size: 1rem; margin-top: 4px; }
+  .event-photo { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; margin-left: auto; flex: none; }
+  .event-item { align-items: center; }
   .events-empty { color: #888; font-size: 1.5rem; }
   .info-sidebar { background: #1b1b1f; padding: 24px; display: flex; flex-direction: column; gap: 24px; align-items: center; text-align: center; }
   .clock { font-size: 3.5rem; font-weight: 700; }
@@ -47,16 +50,39 @@ function tick() {
   document.getElementById('clock-date').textContent = now.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
-// shortcut: eenvoudige CSV zonder komma's tussen aanhalingstekens, upgrade bij titels met komma's
+// CSV met aanhalingstekens, komma's en regeleinden in cellen
 function parseCsv(text) {
-  return text.trim().split('\n').slice(1).map(line => line.split(',').map(cell => cell.replace(/^"|"$/g, '').trim()));
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.slice(1);
+}
+
+// "23-12-2026 20:00:00" -> { date: "2026-12-23", time: "20:00" }
+function parseDutchDateTime(text) {
+  const [, day, month, year, time] = text.match(/(\d+)-(\d+)-(\d+)\s*(\d+:\d+)?/) || [];
+  return { date: `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`, time: time || '' };
+}
+
+// Drive-link naar een afbeelding die de browser kan tonen (map moet gedeeld zijn via link)
+function photoUrl(link) {
+  const id = (link.match(/[?&]id=([^&]+)/) || link.match(/\/d\/([^/]+)/) || [])[1];
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w600` : '';
 }
 
 async function loadEvents() {
   const source = CSV_URL || 'events.json';
   const response = await fetch(source, { cache: 'no-store' });
+  // Kolommen van tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto
   const events = CSV_URL
-    ? parseCsv(await response.text()).map(([date, title, time, place]) => ({ date, title, time, place }))
+    ? parseCsv(await response.text()).filter(r => r[1]).map(([title, when, place, description, photo]) => ({ title, ...parseDutchDateTime(when), place, description, photo: photo ? photoUrl(photo) : '' }))
     : await response.json();
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
@@ -68,7 +94,10 @@ async function loadEvents() {
     const text = document.createElement('div');
     const name = document.createElement('div'); name.className = 'event-name'; name.textContent = e.title;
     const detail = document.createElement('div'); detail.className = 'event-detail'; detail.textContent = [e.time, e.place].filter(Boolean).join(' · ');
-    text.append(name, detail); item.append(date, text); return item;
+    const description = document.createElement('div'); description.className = 'event-description'; description.textContent = e.description || '';
+    text.append(name, detail, description); item.append(date, text);
+    if (e.photo) { const photo = document.createElement('img'); photo.className = 'event-photo'; photo.src = e.photo; photo.alt = ''; photo.onerror = () => photo.remove(); item.append(photo); }
+    return item;
   }));
 }
 
