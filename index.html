@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#f1eed9">
+<meta name="theme-color" content="#b7a493">
 <link rel="icon" href="data:,">
 <title>Bosboom evenementen</title>
 <link rel="preconnect" href="https://docs.google.com">
@@ -12,16 +12,16 @@
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <style>
   :root {
-    --forest-deep: #f1eed9; --forest-card: #7d8058; --forest: #8f9266; --forest-light: #AAAD7C; --forest-border: #c4c796;
+    --forest-deep: #b7a493; --forest-card: #7d8058; --forest: #8f9266; --forest-light: #AAAD7C; --forest-border: #c4c796;
     --moss: #e8ebbf; --sage: #d9dcae; --cream: #f4f1e1;
     --tile-radius: 26px; --gap: 12px; --page-padding: 0px;
   }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
-  .loading-indicator { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(241,238,217,.6); z-index: 10; }
+  .loading-indicator { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(183,164,147,.6); z-index: 10; }
   .loading-indicator .loading-spinner { width: 64px; height: 64px; border: 6px solid var(--forest-border); border-top-color: var(--moss); border-radius: 50%; animation: loading-spin 0.9s linear infinite; }
   @keyframes loading-spin { to { transform: rotate(360deg); } }
-  body { background: radial-gradient(ellipse at 50% -10%, #f1eed9, var(--forest-deep) 70%) var(--forest-deep); color: #fff; font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% -10%, #b7a493, var(--forest-deep) 70%) var(--forest-deep); color: #fff; font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
   .events-page { height: 100vh; height: 100dvh; padding: var(--page-padding); }
 
   /* Indeling: grote tegel links, kolom met vierkante tegels rechts (drie passen precies onder elkaar) */
@@ -127,11 +127,11 @@
     font-size: .92em; font-weight: 700; white-space: nowrap; text-shadow: none; transform: rotate(-2deg); }
   /* Alle gegevens op de tegel als stickers, elk met eigen kleur en kanteling */
   .tile-title, .tile-place, .tile-date, .tile-price { text-shadow: none; color: #10200f; }
-  .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: var(--forest-light); color: #1c2110; line-height: 1.15; }
+  .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: #434b2e; color: #f6f1ed; line-height: 1.15; }
   /* Kleine tegels: titel over de volle breedte van de tegel, tekst in het midden */
   .upcoming-section .tile-title { align-self: stretch; margin: -6cqmin -6cqmin 0; max-width: none; border-radius: 0; text-align: center; }
   /* Diepte: de kleine tegel ligt verdiept (schaduw aan de binnenkant), de titelband ligt er los bovenop */
-  .upcoming-section .tile-title { background: linear-gradient(#bfc291, #AAAD7C 70%); }
+  .upcoming-section .tile-title { background: #434b2e; }
   .tile-place { width: fit-content; margin-bottom: .35em; padding: .1em .55em; border-radius: .4em; background: var(--sage); font-weight: 700; transform: rotate(1.5deg); }
   .tile-price { padding: .15em .6em; border-radius: 99px; background: #f2d58a; transform: rotate(3deg); }
   .tile-place:empty, .tile-price:empty { display: none; }
