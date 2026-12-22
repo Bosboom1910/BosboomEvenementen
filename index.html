@@ -22,12 +22,11 @@
   .upcoming-section .event-tile:first-child .tile-title { margin-right: max(44px, 6vh); }
   /* bij meer dan drie kleine tegels: tegels iets kleiner en de vierde half-doorzichtig in beeld */
   .events-body.has-more { --tile-side: calc((86vh - 76px) / 3); }
-  .events-body.has-more .upcoming-section {
-    --top-far: .15; --top-near: .4; --bottom-near: .4; --bottom-far: .15; scroll-padding-top: calc(7vh + 12px);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,var(--top-far)) 0, rgba(0,0,0,var(--top-near)) 7vh, #000 10vh, #000 calc(100% - 10vh), rgba(0,0,0,var(--bottom-near)) calc(100% - 7vh), rgba(0,0,0,var(--bottom-far)) 100%);
-    mask-image: linear-gradient(to bottom, rgba(0,0,0,var(--top-far)) 0, rgba(0,0,0,var(--top-near)) 7vh, #000 10vh, #000 calc(100% - 10vh), rgba(0,0,0,var(--bottom-near)) calc(100% - 7vh), rgba(0,0,0,var(--bottom-far)) 100%); }
-  .events-body.has-more .upcoming-section.at-start { --top-far: 1; --top-near: 1; }
-  .events-body.has-more .upcoming-section.at-end { --bottom-far: 1; --bottom-near: 1; }
+  .events-body.has-more .upcoming-section { scroll-padding-top: calc(7vh + 12px); }
+  /* vaste maskers per stand (geen variabelen, die vernieuwt Safari niet bij scrollen) */
+  .events-body.has-more .upcoming-section.fade-top.fade-bottom { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.15) 0, rgba(0,0,0,.4) 7vh, #000 10vh, #000 calc(100% - 10vh), rgba(0,0,0,.4) calc(100% - 7vh), rgba(0,0,0,.15) 100%); mask-image: linear-gradient(to bottom, rgba(0,0,0,.15) 0, rgba(0,0,0,.4) 7vh, #000 10vh, #000 calc(100% - 10vh), rgba(0,0,0,.4) calc(100% - 7vh), rgba(0,0,0,.15) 100%); }
+  .events-body.has-more .upcoming-section.fade-top:not(.fade-bottom) { -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.15) 0, rgba(0,0,0,.4) 7vh, #000 10vh); mask-image: linear-gradient(to bottom, rgba(0,0,0,.15) 0, rgba(0,0,0,.4) 7vh, #000 10vh); }
+  .events-body.has-more .upcoming-section.fade-bottom:not(.fade-top) { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10vh), rgba(0,0,0,.4) calc(100% - 7vh), rgba(0,0,0,.15) 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 10vh), rgba(0,0,0,.4) calc(100% - 7vh), rgba(0,0,0,.15) 100%); }
   .featured-section { min-height: 0; }
   .featured-section .event-tile { width: 100%; height: 100%; }
   .events-empty { color: #888; font-size: 3vh; text-align: center; padding-top: 10vh; }
@@ -173,8 +172,8 @@ function buildTile(e, isFirst) {
 
 // bovenaan of onderaan de lijst geen vervaging aan die kant
 function updateScrollFade() {
-  upcomingEvents.classList.toggle('at-start', upcomingEvents.scrollTop <= 2);
-  upcomingEvents.classList.toggle('at-end', upcomingEvents.scrollTop + upcomingEvents.clientHeight >= upcomingEvents.scrollHeight - 2);
+  upcomingEvents.classList.toggle('fade-top', upcomingEvents.scrollTop > 2);
+  upcomingEvents.classList.toggle('fade-bottom', upcomingEvents.scrollTop + upcomingEvents.clientHeight < upcomingEvents.scrollHeight - 2);
 }
 upcomingEvents.addEventListener('scroll', updateScrollFade);
 
