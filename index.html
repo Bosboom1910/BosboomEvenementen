@@ -42,16 +42,24 @@
 
   .event-dialog { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 24px; }
   .event-dialog.open { display: flex; }
-  .dialog-card { background: #14241b; border-radius: 16px; max-width: 760px; width: 100%; max-height: 100%; overflow-y: auto; position: relative; }
-  .dialog-photo { width: 100%; max-height: 50vh; object-fit: cover; display: block; }
-  .dialog-body { padding: 20px 24px 24px; }
-  .dialog-name { font-size: 2rem; margin-bottom: 6px; }
-  .dialog-when, .dialog-place { color: #b7d99a; font-size: 1.2rem; }
-  .dialog-place { color: #ccc; }
-  .dialog-price { display: inline-block; margin-top: 10px; background: #b7d99a; color: #0e1a13; font-weight: 700; border-radius: 999px; padding: 4px 14px; font-size: 1.1rem; }
-  .dialog-description { margin-top: 14px; font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; color: #ddd; }
-  .dialog-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
-    background: rgba(0,0,0,.6); color: #fff; font-size: 1.6rem; cursor: pointer; }
+  .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1040px, 94vw); height: min(82vh, 660px);
+    background: #14241b; border: 1.5px solid #2e6342; border-radius: 26px; overflow: hidden; }
+  .dialog-card.no-photo { grid-template-columns: 1fr; height: auto; max-height: 86vh; width: min(640px, 94vw); }
+  .dialog-photo { width: 100%; height: 100%; object-fit: cover; display: block; background: #1e3a2a; }
+  .dialog-card.no-photo .dialog-photo { display: none; }
+  .dialog-body { display: flex; flex-direction: column; gap: 3vh; padding: 5vh 3.5vw 4vh; overflow-y: auto; min-width: 0; }
+  .dialog-name { font-size: clamp(1.8rem, 5.5vh, 3rem); line-height: 1.1; color: #f4f1e1; padding-right: 36px; }
+  .dialog-facts { display: grid; gap: 2vh; }
+  [hidden] { display: none !important; }
+  .dialog-fact dt { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: #9db8a3; margin-bottom: .4vh; }
+  .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: #f4f1e1; margin: 0; }
+  .dialog-fact.when dd { color: #b7d99a; }
+  .dialog-fact.price dd { font-weight: 700; }
+  .dialog-description { border-top: 1px solid rgba(183,217,154,.25); padding-top: 3vh; font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
+  .dialog-description:empty { display: none; }
+  .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%;
+    background: rgba(0,0,0,.55); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; }
+  @media (max-width: 760px) { .dialog-card { grid-template-columns: 1fr; grid-template-rows: 38vh 1fr; height: 88vh; } .dialog-card.no-photo { grid-template-rows: none; } }
 </style>
 </head>
 <body>
@@ -71,9 +79,11 @@
     <img class="dialog-photo" id="dialog-photo" alt="">
     <div class="dialog-body">
       <h2 class="dialog-name" id="dialog-name"></h2>
-      <div class="dialog-when" id="dialog-when"></div>
-      <div class="dialog-place" id="dialog-place"></div>
-      <div class="dialog-price" id="dialog-price"></div>
+      <dl class="dialog-facts">
+        <div class="dialog-fact when"><dt>Wanneer</dt><dd id="dialog-when"></dd></div>
+        <div class="dialog-fact place" id="dialog-place-row"><dt>Waar</dt><dd id="dialog-place"></dd></div>
+        <div class="dialog-fact price" id="dialog-price-row"><dt>Prijs</dt><dd id="dialog-price"></dd></div>
+      </dl>
       <div class="dialog-description" id="dialog-description"></div>
     </div>
   </div>
@@ -128,15 +138,21 @@ function element(tag, className, text) {
 }
 
 function openDialog(e) {
+  const card = document.querySelector('#event-dialog .dialog-card');
   const photo = document.getElementById('dialog-photo');
-  photo.style.display = e.photo ? '' : 'none';
-  photo.src = e.photo ? photoUrl(e.photo, 1000) : '';
-  photo.onerror = () => { photo.style.display = 'none'; };
+  card.classList.toggle('no-photo', !e.photo);
+  // meteen het kleine plaatje uit de tegel (staat al in de cache), daarna de grote versie zodra die binnen is
+  const large = e.photo ? photoUrl(e.photo, 1000) : '';
+  photo.src = e.photo ? photoUrl(e.photo, 400) : '';
+  photo.dataset.large = large;
+  photo.onerror = () => card.classList.add('no-photo');
+  if (large) { const loader = new Image(); loader.onload = () => { if (photo.dataset.large === large) photo.src = large; }; loader.src = large; }
   document.getElementById('dialog-name').textContent = e.title;
   document.getElementById('dialog-when').textContent = [new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), e.time].filter(Boolean).join(' om ');
-  document.getElementById('dialog-place').textContent = e.place ? 'Waar: ' + e.place : '';
-  const price = document.getElementById('dialog-price');
-  price.textContent = e.price ? 'Prijs: ' + e.price : ''; price.style.display = e.price ? '' : 'none';
+  document.getElementById('dialog-place').textContent = e.place || '';
+  document.getElementById('dialog-place-row').hidden = !e.place;
+  document.getElementById('dialog-price').textContent = e.price || '';
+  document.getElementById('dialog-price-row').hidden = !e.price;
   document.getElementById('dialog-description').textContent = e.description || '';
   eventDialog.classList.add('open');
 }
@@ -178,6 +194,11 @@ function updateScrollFade() {
 }
 upcomingEvents.addEventListener('scroll', updateScrollFade);
 
+// grote foto's alvast ophalen, zodat het popup direct opent
+function preloadPhotos(events) {
+  events.forEach((e, index) => { if (e.photo) setTimeout(() => { new Image().src = photoUrl(e.photo, 1000); }, 400 * index); });
+}
+
 async function loadEvents() {
   const response = await fetch(CSV_URL || 'events.json', { cache: 'no-store' });
   // Kolommen van tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto, prijs
@@ -191,6 +212,7 @@ async function loadEvents() {
   upcomingEvents.replaceChildren(...upcoming.slice(1).map(e => buildTile(e, false)));
   document.querySelector('.events-body').classList.toggle('has-more', upcoming.length - 1 > 3);
   updateScrollFade();
+  preloadPhotos(upcoming);
 }
 
 loadEvents();
