@@ -100,6 +100,8 @@
   .settings-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .settings-button { padding: 1.2vh 1.8vw; border: 1px solid #000; border-radius: 99px; background: #434b2e; color: #f6f1ed; font: inherit; font-size: clamp(1rem, 2.6vh, 1.3rem); cursor: pointer; }
   .settings-button.selected { background: #b9d79a; color: #1c2110; }
+  .settings-select { padding: 1vh 1vw; border: 1px solid #000; border-radius: .6em; background: #f6f1ed; color: #1c2110; font: inherit; font-size: clamp(1rem, 2.6vh, 1.3rem); }
+  .settings-hint { padding-top: 1vh; font-size: clamp(.9rem, 2.2vh, 1.1rem); color: #cfd3ae; }
   .settings-slider { flex: 1; min-width: 160px; accent-color: #b9d79a; }
   .settings-value, .settings-network, .settings-message, .settings-unavailable { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--cream); }
   .settings-message { min-height: 1.5em; padding-top: 1.5vh; color: var(--moss); }
@@ -217,17 +219,26 @@
       <section class="settings-group settings-brightness">
         <h3 class="settings-label">Helderheid</h3>
         <div class="settings-row">
-          <button class="settings-button" id="brightness-auto">Automatisch</button>
-          <input class="settings-slider" id="brightness-slider" type="range" min="10" max="100" step="5" value="100" aria-label="Helderheid">
-          <output class="settings-value" id="brightness-value"></output>
+          <button class="settings-button" id="mode-saving">Besparingsstand</button>
+          <button class="settings-button" id="mode-fixed">Vaste helderheid</button>
+        </div>
+        <div class="settings-row settings-option" id="saving-options">
+          <span class="settings-value">Volle helderheid van</span><select class="settings-select hour-select" id="saving-from" aria-label="Volle helderheid vanaf"></select>
+          <span class="settings-value">tot</span><select class="settings-select hour-select" id="saving-to" aria-label="Volle helderheid tot"></select>
+          <span class="settings-value">daarbuiten</span><input class="settings-slider" id="saving-low" type="range" min="10" max="100" step="5" aria-label="Helderheid daarbuiten"><output class="settings-value" id="saving-low-value"></output>
+        </div>
+        <p class="settings-hint" id="saving-hint">Een tik op het scherm zet het 1 minuut op volle helderheid.</p>
+        <div class="settings-row settings-option" id="fixed-options">
+          <input class="settings-slider" id="fixed-slider" type="range" min="10" max="100" step="5" aria-label="Vaste helderheid"><output class="settings-value" id="fixed-value"></output>
         </div>
       </section>
       <section class="settings-group settings-sleep">
-        <h3 class="settings-label">Scherm uit (gaat daarna vanzelf weer aan)</h3>
+        <h3 class="settings-label">Slaapstand</h3>
         <div class="settings-row">
-          <button class="settings-button" data-minutes="15">15 minuten</button>
-          <button class="settings-button" data-minutes="60">1 uur</button>
-          <button class="settings-button" data-minutes="480">8 uur</button>
+          <button class="settings-button" id="sleep-off">Uit</button>
+          <button class="settings-button" id="sleep-on">Aan</button>
+          <span class="settings-value">scherm uit van</span><select class="settings-select hour-select" id="sleep-from" aria-label="Scherm uit vanaf"></select>
+          <span class="settings-value">tot</span><select class="settings-select hour-select" id="sleep-to" aria-label="Scherm uit tot"></select>
         </div>
       </section>
       <section class="settings-group settings-wifi">
@@ -541,11 +552,20 @@ async function frameCall(path) {
   return response.json();
 }
 function showSettingsMessage(text) { $('settings-message').textContent = text; }
+const hourSelects = ['saving-from', 'saving-to', 'sleep-from', 'sleep-to'];
+hourSelects.forEach(id => { for (let hour = 0; hour < 24; hour++) $(id).append(new Option(String(hour).padStart(2, '0') + ':00', hour)); });
 function applySettingsStatus(status) {
-  const auto = status.brightness === 'auto';
-  $('brightness-auto').classList.toggle('selected', auto);
-  if (!auto) $('brightness-slider').value = status.brightness;
-  $('brightness-value').textContent = auto ? '' : status.brightness + '%';
+  const saving = status.mode === 'saving';
+  $('mode-saving').classList.toggle('selected', saving);
+  $('mode-fixed').classList.toggle('selected', !saving);
+  $('saving-options').hidden = $('saving-hint').hidden = !saving;
+  $('fixed-options').hidden = saving;
+  $('saving-from').value = status.from; $('saving-to').value = status.to;
+  $('saving-low').value = status.low; $('saving-low-value').textContent = status.low + '%';
+  $('fixed-slider').value = status.fixed; $('fixed-value').textContent = status.fixed + '%';
+  $('sleep-on').classList.toggle('selected', !!status.sleep);
+  $('sleep-off').classList.toggle('selected', !status.sleep);
+  $('sleep-from').value = status.sleepfrom; $('sleep-to').value = status.sleepto;
   $('wifi-network').textContent = status.wifi ? (status.network ? 'Verbonden met ' + status.network : 'Wifi staat aan') : 'Wifi staat uit';
   $('wifi-toggle').textContent = status.wifi ? 'Wifi uitzetten' : 'Wifi aanzetten';
   $('wifi-toggle').dataset.on = status.wifi ? '0' : '1';
@@ -565,10 +585,19 @@ async function changeSetting(path, message) {
 }
 $('action-settings').onclick = openSettings;
 $('loading-settings').onclick = openSettings;
-$('brightness-auto').onclick = () => changeSetting('/brightness?value=auto', 'Helderheid volgt weer de tijd.');
-$('brightness-slider').onchange = event => changeSetting('/brightness?value=' + event.target.value, 'Helderheid ingesteld.');
-$('brightness-slider').oninput = event => { $('brightness-value').textContent = event.target.value + '%'; };
-settingsDialog.querySelectorAll('[data-minutes]').forEach(button => { button.onclick = () => changeSetting('/screen-off?minutes=' + button.dataset.minutes, 'Het scherm gaat uit.'); });
+const saveConfig = (query, message = 'Opgeslagen.') => changeSetting('/config?' + query, message);
+$('mode-saving').onclick = () => saveConfig('mode=saving');
+$('mode-fixed').onclick = () => saveConfig('mode=fixed');
+$('saving-from').onchange = event => saveConfig('from=' + event.target.value);
+$('saving-to').onchange = event => saveConfig('to=' + event.target.value);
+$('saving-low').onchange = event => saveConfig('low=' + event.target.value);
+$('saving-low').oninput = event => { $('saving-low-value').textContent = event.target.value + '%'; };
+$('fixed-slider').onchange = event => saveConfig('fixed=' + event.target.value);
+$('fixed-slider').oninput = event => { $('fixed-value').textContent = event.target.value + '%'; };
+$('sleep-on').onclick = () => saveConfig('sleep=1', 'Slaapstand staat aan.');
+$('sleep-off').onclick = () => saveConfig('sleep=0', 'Slaapstand staat uit.');
+$('sleep-from').onchange = event => saveConfig('sleepfrom=' + event.target.value);
+$('sleep-to').onchange = event => saveConfig('sleepto=' + event.target.value);
 $('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.');
 $('wifi-change').onclick = () => changeSetting('/wifi-settings', 'De wifi-instellingen van Android openen. Na 3 minuten gaat de lijst vanzelf terug.');
 let restartTimer;
