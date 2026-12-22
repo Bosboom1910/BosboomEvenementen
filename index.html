@@ -149,7 +149,8 @@
   .upcoming-section .tile-content { z-index: 2; }
   .upcoming-section .event-tile { border: 1px solid #000; } /* tegel ligt licht ingezakt */
   .upcoming-section .tile-title { background: linear-gradient(#5d6842, #434b2e 60%, #353c23); box-shadow: 0 12px 20px rgba(0,0,0,.8), 0 4px 6px rgba(0,0,0,.7), inset 0 -2px 0 rgba(0,0,0,.4); border-bottom: 1px solid #000; position: relative; z-index: 3; } /* titel staat los van de tegel */
-  .upcoming-section .tile-footer { display: none; } /* kleine tegels: alleen de titel, rest staat in de popup */
+  .upcoming-section .tile-place, .upcoming-section .tile-price { display: none; } /* kleine tegels: titel en datum/tijd, rest staat in de popup */
+  .upcoming-section .tile-date { background: #8a4a30; color: #f6f1ed; border: 1px solid #000; box-shadow: 0 5px 10px rgba(0,0,0,.65); }
   .tile-title { font-size: max(13px, 9cqmin); }
   @media (max-width: 760px) {
     /* Telefoon: één lange rij, alle tegels even groot, eerstvolgende evenement bovenaan */
