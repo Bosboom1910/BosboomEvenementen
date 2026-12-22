@@ -105,6 +105,28 @@
   .settings-hint { padding-top: 1vh; font-size: clamp(.9rem, 2.2vh, 1.1rem); color: #cfd3ae; }
   .settings-slider { flex: 1; min-width: 160px; accent-color: #b9d79a; }
   .settings-value, .settings-network, .settings-message, .settings-unavailable { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--cream); }
+  /* Instellingen: grote aanraakdoelen (minstens 64px), duidelijke indrukstand en geen wachttijd na een tik */
+  button, .event-dialog, .event-tile { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .settings-card { --touch-size: max(64px, 9vh); }
+  .settings-body { display: grid; gap: 2vh; align-content: start; padding-right: 4px; }
+  .settings-group { padding: 2.2vh 2vw; border: 1px solid rgba(183,217,154,.25); border-radius: 18px; background: rgba(255,255,255,.04); }
+  .settings-label { margin-bottom: 1.6vh; font-size: clamp(1.15rem, 3vh, 1.5rem); font-weight: 700; color: var(--moss); }
+  .settings-row { gap: 14px; margin-bottom: 1.4vh; }
+  .settings-row:last-child { margin-bottom: 0; }
+  .settings-button { min-width: var(--touch-size); min-height: var(--touch-size); padding: 0 2.2vw; border: 1.5px solid var(--forest-border); user-select: none; -webkit-user-select: none; transition: none; }
+  .settings-button:active { transform: scale(.96); background: #5a6540; }
+  .settings-button.selected:active { background: #d4eab6; }
+  .settings-button:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .settings-select.hour-select { display: none; }
+  .hour-stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .hour-stepper .settings-button { padding: 0; font-size: 1.8rem; line-height: 1; }
+  .hour-stepper output { min-width: 4.2em; text-align: center; font-size: clamp(1.15rem, 3vh, 1.5rem); font-weight: 700; color: var(--cream); }
+  .settings-slider { height: var(--touch-size); min-width: 220px; touch-action: pan-y; }
+  .settings-slider::-webkit-slider-runnable-track { height: 14px; border-radius: 99px; background: rgba(183,217,154,.35); }
+  .settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; margin-top: -15px; border: 2px solid #000; border-radius: 50%; background: #b9d79a; }
+  .settings-slider::-moz-range-track { height: 14px; border-radius: 99px; background: rgba(183,217,154,.35); }
+  .settings-slider::-moz-range-thumb { width: 44px; height: 44px; border: 2px solid #000; border-radius: 50%; background: #b9d79a; }
+  .settings-value, .settings-network { font-size: clamp(1.1rem, 2.8vh, 1.4rem); }
   .settings-message { min-height: 1.5em; padding-top: 1.5vh; color: var(--moss); }
   .dialog-close .svg-icon { width: 44%; height: 44%; }
   /* Drankjes: alle zes zichtbaar, alleen de gekozen zijn gevuld */
@@ -555,7 +577,20 @@ async function frameCall(path) {
 function showSettingsMessage(text) { $('settings-message').textContent = text; }
 const hourSelects = ['saving-from', 'saving-to', 'sleep-from', 'sleep-to'];
 hourSelects.forEach(id => { for (let hour = 0; hour < 24; hour++) $(id).append(new Option(String(hour).padStart(2, '0') + ':00', hour)); });
+
+// Uurkeuze met min- en plusknop in plaats van een keuzelijst: groot genoeg voor een vinger en geen aparte lijst die opent
+const hourSteppers = hourSelects.map(id => {
+  const select = $(id), output = element('output', ''), stepper = element('span', 'hour-stepper');
+  const step = amount => { select.value = (Number(select.value) + amount + 24) % 24; output.textContent = select.options[select.selectedIndex].text; select.onchange({ target: select }); };
+  const minus = element('button', 'settings-button hour-minus', '−'), plus = element('button', 'settings-button hour-plus', '+');
+  minus.setAttribute('aria-label', 'Een uur eerder'); plus.setAttribute('aria-label', 'Een uur later');
+  minus.onclick = () => step(-1); plus.onclick = () => step(1);
+  stepper.append(minus, output, plus); select.after(stepper);
+  return () => { output.textContent = select.options[select.selectedIndex].text; };
+});
+let currentStatus;
 function applySettingsStatus(status) {
+  currentStatus = status;
   const saving = status.mode === 'saving';
   $('mode-saving').classList.toggle('selected', saving);
   $('mode-fixed').classList.toggle('selected', !saving);
@@ -570,6 +605,7 @@ function applySettingsStatus(status) {
   $('wifi-network').textContent = status.wifi ? (status.network ? 'Verbonden met ' + status.network : 'Wifi staat aan') : 'Wifi staat uit';
   $('wifi-toggle').textContent = status.wifi ? 'Wifi uitzetten' : 'Wifi aanzetten';
   $('wifi-toggle').dataset.on = status.wifi ? '0' : '1';
+  hourSteppers.forEach(sync => sync());
 }
 async function openSettings() {
   closeDialogs(); showSettingsMessage(''); showDialog(settingsDialog);
@@ -580,13 +616,19 @@ async function openSettings() {
     $('settings-body').hidden = true; $('settings-unavailable').hidden = false;
   }
 }
-async function changeSetting(path, message) {
+// Het scherm verandert meteen (optimistisch); de lijst volgt op de achtergrond en bij een fout gaat de oude stand terug
+async function changeSetting(path, message, expected) {
+  const previous = currentStatus;
+  if (expected) applySettingsStatus({ ...previous, ...expected });
   try { await frameCall(path); showSettingsMessage(message); applySettingsStatus(await frameCall('/status')); }
-  catch { showSettingsMessage('Dat lukte niet.'); }
+  catch { if (expected) applySettingsStatus(previous); showSettingsMessage('Dat lukte niet.'); }
 }
 $('action-settings').onclick = openSettings;
 $('loading-settings').onclick = openSettings;
-const saveConfig = (query, message = 'Opgeslagen.') => changeSetting('/config?' + query, message);
+const saveConfig = (query, message = 'Opgeslagen.') => {
+  const expected = Object.fromEntries([...new URLSearchParams(query)].map(([key, value]) => [key, key === 'mode' ? value : Number(value)]));
+  return changeSetting('/config?' + query, message, expected);
+};
 $('mode-saving').onclick = () => saveConfig('mode=saving');
 $('mode-fixed').onclick = () => saveConfig('mode=fixed');
 $('saving-from').onchange = event => saveConfig('from=' + event.target.value);
@@ -599,7 +641,7 @@ $('sleep-on').onclick = () => saveConfig('sleep=1', 'Slaapstand staat aan.');
 $('sleep-off').onclick = () => saveConfig('sleep=0', 'Slaapstand staat uit.');
 $('sleep-from').onchange = event => saveConfig('sleepfrom=' + event.target.value);
 $('sleep-to').onchange = event => saveConfig('sleepto=' + event.target.value);
-$('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.');
+$('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.', { wifi: event.target.dataset.on === '1' });
 $('wifi-change').onclick = () => changeSetting('/wifi-settings', 'De wifi-instellingen van Android openen. Na 3 minuten gaat de lijst vanzelf terug.');
 let restartTimer;
 $('frame-restart').onclick = event => {
