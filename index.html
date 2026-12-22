@@ -70,11 +70,11 @@
   .dialog-card.no-photo .dialog-photo { display: none; }
   .dialog-body { min-width: 0; display: flex; flex-direction: column; gap: 3vh; padding: 5vh 3.5vw 4vh; overflow-y: auto; }
   .dialog-name { padding-right: 36px; font-size: clamp(1.8rem, 5.5vh, 3rem); line-height: 1.1; color: var(--cream); }
-  .dialog-facts { display: grid; gap: 2vh; }
-  .dialog-fact dt { margin-bottom: .4vh; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); }
+  .dialog-facts { display: grid; grid-template-columns: max-content 1fr; column-gap: 2.5vw; row-gap: 1.8vh; align-items: baseline; }
+  .dialog-fact { display: contents; }
+  .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--sage); }
   .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--cream); }
-  .dialog-fact.when dd { color: var(--moss); }
-  .dialog-fact.price dd { font-weight: 700; }
+  .dialog-fact:first-child dd { color: var(--moss); }
   .dialog-description { padding-top: 3vh; border-top: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
   .dialog-description:empty { display: none; }
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
@@ -106,9 +106,11 @@
     <div class="dialog-body">
       <h2 class="dialog-name" id="dialog-name"></h2>
       <dl class="dialog-facts">
-        <div class="dialog-fact when"><dt>Wanneer</dt><dd id="dialog-when"></dd></div>
-        <div class="dialog-fact place" id="dialog-place-row"><dt>Waar</dt><dd id="dialog-place"></dd></div>
-        <div class="dialog-fact price" id="dialog-price-row"><dt>Prijs</dt><dd id="dialog-price"></dd></div>
+        <div class="dialog-fact"><dt>Datum</dt><dd id="dialog-date"></dd></div>
+        <div class="dialog-fact" id="dialog-time-row"><dt>Tijd</dt><dd id="dialog-time"></dd></div>
+        <div class="dialog-fact" id="dialog-room-row"><dt>Ruimte</dt><dd id="dialog-room"></dd></div>
+        <div class="dialog-fact"><dt>Adres</dt><dd id="dialog-address"></dd></div>
+        <div class="dialog-fact" id="dialog-price-row"><dt>Prijs</dt><dd id="dialog-price"></dd></div>
       </dl>
       <div class="dialog-description" id="dialog-description"></div>
     </div>
@@ -118,6 +120,7 @@
 <script>
 // Gepubliceerde CSV van het Sheet-tabblad "Weergave": titel, datum en tijd, plek, omschrijving, foto, prijs
 const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSBa3b7d_t2HSxi8pMLhPyqO6VjHacpx6lwLw9Az5uEn4QMzc-JudcR7rpOyEH6P-2n5Be7EwiAW43J/pub?gid=1217005566&single=true&output=csv';
+const HOUSE_ADDRESS = 'Bosboomstraat 2c';
 const REFRESH_MINUTES = 5;
 const CACHE_KEY = 'bosboom-events';
 const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8;
@@ -126,7 +129,9 @@ const $ = id => document.getElementById(id);
 const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomingEvents = $('upcoming-events');
 const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
-const longDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
+const dayAndMonth = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long' });
+const fullYear = new Intl.DateTimeFormat('nl-NL', { year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
 const toDate = isoDate => new Date(isoDate + 'T12:00:00'); // middag: geen verschuiving door tijdzones
 
@@ -259,9 +264,13 @@ function openDialog(event) {
   if (large) { const loader = new Image(); loader.onload = () => { if (dialogPhoto.dataset.large === large) dialogPhoto.src = large; }; loader.src = large; }
 
   $('dialog-name').textContent = event.title;
-  $('dialog-when').textContent = [longDate.format(toDate(event.date)), event.time].filter(Boolean).join(' om ');
-  $('dialog-place').textContent = event.place || '';
-  $('dialog-place-row').hidden = !event.place;
+  const day = toDate(event.date);
+  $('dialog-date').textContent = `${weekdayName.format(day)} - ${dayAndMonth.format(day)}, ${fullYear.format(day)}`;
+  $('dialog-time').textContent = event.time;
+  $('dialog-time-row').hidden = !event.time;
+  $('dialog-room').textContent = event.place || '';
+  $('dialog-room-row').hidden = !event.place;
+  $('dialog-address').textContent = HOUSE_ADDRESS;
   $('dialog-price').textContent = event.price;
   $('dialog-price-row').hidden = !event.price;
   $('dialog-description').textContent = event.description || '';
