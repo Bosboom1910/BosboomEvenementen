@@ -31,16 +31,26 @@
   .upcoming-section::-webkit-scrollbar { display: none; }
   .has-more .upcoming-section { scroll-padding-top: calc(1.5vh + var(--gap)); }
   .upcoming-section .event-tile { flex: none; width: var(--tile-side); height: var(--tile-side); scroll-snap-align: start; }
-  /* Titel van de eerste kleine tegel laat ruimte voor de plusknop */
-  .upcoming-section .event-tile:first-child .tile-title { margin-right: max(44px, 6vh); }
+  /* Onderste kleine tegel laat rechtsonder ruimte voor de menuknop */
+  .upcoming-section .event-tile:last-child .tile-footer { padding-right: max(44px, 6vh); }
   .events-empty { color: #888; font-size: 3vh; text-align: center; padding-top: 10vh; }
 
   /* Plusknop en QR-popup */
   .svg-icon { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-  .add-button { position: fixed; top: 22px; right: 22px; z-index: 5; display: grid; place-items: center; width: max(44px, 6vh); height: max(44px, 6vh); padding: 0;
-    border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.18); color: rgba(255,255,255,.55);
-    opacity: .55; cursor: pointer; }
-  .add-button:active { opacity: 1; }
+  /* Menuknop: bij openen wordt hij gevuld en schuiven de actieknoppen (ook gevuld) naar boven uit */
+  .menu-button { --fab-size: max(48px, 6.5vh); position: fixed; bottom: 14px; right: 14px; z-index: 7; display: grid; place-items: center; width: var(--fab-size); height: var(--fab-size); padding: 0;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.18); color: rgba(255,255,255,.55); opacity: .55; cursor: pointer;
+    transition: background .2s, color .2s, opacity .2s; -webkit-tap-highlight-color: transparent; }
+  .menu-button[aria-expanded="true"] { background: var(--moss); border-color: var(--moss); color: #0e1a13; opacity: 1; }
+  .menu-actions { position: fixed; bottom: 14px; right: 14px; z-index: 6; width: max(48px, 6.5vh); height: max(48px, 6.5vh); pointer-events: none; }
+  .menu-action { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none;
+    color: var(--cream); font: inherit; font-size: clamp(1rem, 2.6vh, 1.25rem); white-space: nowrap; cursor: pointer; opacity: 0; transform: scale(.5);
+    transform-origin: right bottom; transition: transform .22s ease, opacity .18s ease; -webkit-tap-highlight-color: transparent; }
+  .menu-actions.open { pointer-events: auto; }
+  .menu-actions.open .menu-action { opacity: 1; transform: translateY(calc(var(--step) * (max(48px, 6.5vh) + 16px) * -1)); }
+  .action-circle { display: grid; place-items: center; width: max(48px, 6.5vh); height: max(48px, 6.5vh); border-radius: 50%; background: var(--moss); color: #0e1a13; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .action-circle .svg-icon { width: 50%; height: 50%; }
+  .action-label { text-shadow: 0 1px 4px #000, 0 0 12px rgba(0,0,0,.9); font-weight: 600; }
   .qr-code { width: min(65vh, 80vw); height: min(65vh, 80vw); padding: 2.5vh; background: #fff; border-radius: 28px; }
 
   /* Tegel */
@@ -80,6 +90,22 @@
   .dialog-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
     border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
   .dialog-close .svg-icon { width: 44%; height: 44%; }
+  /* Alle evenementen als tabel */
+  .table-card { position: relative; display: flex; flex-direction: column; width: min(1100px, 94vw); height: min(84vh, 700px); padding: 4vh 2.5vw 2vh;
+    background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
+  .table-title { margin-bottom: 2vh; padding-right: 60px; font-size: clamp(1.5rem, 4.5vh, 2.4rem); color: var(--cream); }
+  .table-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .events-table { width: 100%; border-collapse: collapse; font-size: clamp(1rem, 2.8vh, 1.4rem); text-align: left; }
+  .events-table .column-header { position: sticky; top: 0; padding: 1.2vh 1vw; background: var(--forest-card); border-bottom: 1.5px solid var(--forest-border);
+    font-size: .85em; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--sage); }
+  .events-table .cell { padding: 2vh 1vw; border-bottom: 1px solid rgba(183,217,154,.15); color: var(--cream); }
+  .events-table .cell.date, .events-table .cell.time { color: var(--moss); white-space: nowrap; }
+  .events-table .cell.title { font-weight: 700; }
+  .events-table .cell.price { text-align: right; white-space: nowrap; }
+  .events-table .column-header.price { text-align: right; }
+  .events-table .table-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .events-table .table-row:active { background: rgba(183,217,154,.12); }
+  .events-table .empty-cell { color: #888; text-align: center; }
   @media (max-width: 760px) {
     .dialog-card { grid-template-columns: 1fr; grid-template-rows: 38vh 1fr; height: 88vh; }
     .dialog-card.no-photo { grid-template-rows: none; }
@@ -88,20 +114,41 @@
 </head>
 <body>
 <main class="events-page">
-  <button class="add-button" id="add-button" aria-label="Evenement toevoegen"><svg class="svg-icon symbol-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
   <div class="events-body" id="events-body">
     <section class="featured-section" id="featured-event"></section>
     <section class="upcoming-section" id="upcoming-events"></section>
   </div>
 </main>
 
+<button class="menu-button" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu-actions"><svg class="svg-icon symbol-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="menu-actions" id="menu-actions">
+  <button class="menu-action" id="menu-add" style="--step: 1"><span class="action-label">Evenement toevoegen</span><span class="action-circle"><svg class="svg-icon symbol-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+  <button class="menu-action" id="menu-all" style="--step: 2"><span class="action-label">Alle evenementen</span><span class="action-circle"><svg class="svg-icon symbol-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span></button>
+</div>
+
 <div class="event-dialog" id="qr-dialog">
   <img class="qr-code" src="qr.svg" loading="lazy" alt="QR-code om een evenement toe te voegen" onerror="this.remove()">
 </div>
 
+<div class="event-dialog" id="table-dialog">
+  <div class="table-card">
+    <button class="dialog-close" aria-label="Sluiten"><svg class="svg-icon symbol-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <h2 class="table-title">Alle evenementen</h2>
+    <div class="table-scroll">
+      <table class="events-table">
+        <thead><tr>
+          <th class="column-header date">Datum</th><th class="column-header time">Tijd</th><th class="column-header title">Evenement</th>
+          <th class="column-header room">Ruimte</th><th class="column-header price">Prijs</th>
+        </tr></thead>
+        <tbody id="events-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div class="event-dialog" id="event-dialog">
   <div class="dialog-card" id="dialog-card">
-    <button class="dialog-close" id="dialog-close" aria-label="Sluiten"><svg class="svg-icon symbol-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <button class="dialog-close" aria-label="Sluiten"><svg class="svg-icon symbol-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <img class="dialog-photo" id="dialog-photo" alt="">
     <div class="dialog-body">
       <h2 class="dialog-name" id="dialog-name"></h2>
@@ -128,7 +175,7 @@ const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8;
 
 const $ = id => document.getElementById(id);
 const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomingEvents = $('upcoming-events');
-const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
+const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
 const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
 const shortDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -185,6 +232,12 @@ const saveCachedEvents = events => { try { localStorage.setItem(CACHE_KEY, JSON.
 
 // ---------- Tegels ----------
 
+// "2026-12-23" -> "Wo. 23-12-2026"
+function dateLabel(isoDate) {
+  const weekday = weekdayName.format(toDate(isoDate));
+  return `${weekday[0].toUpperCase()}${weekday.slice(1).replace(/\.$/, '')}. ${isoDate.split('-').reverse().join('-')}`;
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag); node.className = className;
   if (text) node.textContent = text; return node;
@@ -211,10 +264,11 @@ function buildTile(event, isFirst) {
   return tile;
 }
 
-let renderedKey = '';
+let renderedKey = '', upcomingList = [];
 function showEvents(events) {
   const today = new Date().toLocaleDateString('sv-SE'); // yyyy-mm-dd in lokale tijd
   const upcoming = events.filter(event => event.date >= today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  upcomingList = upcoming;
   const key = JSON.stringify(upcoming);
   if (key === renderedKey) return; // niets veranderd: tegels, foto's en scrollpositie blijven staan
   renderedKey = key;
@@ -263,8 +317,7 @@ function openDialog(event) {
   if (large) { const loader = new Image(); loader.onload = () => { if (dialogPhoto.dataset.large === large) dialogPhoto.src = large; }; loader.src = large; }
 
   $('dialog-name').textContent = event.title;
-  const weekday = weekdayName.format(toDate(event.date)); // "wo" -> "Wo."
-  $('dialog-date').textContent = `${weekday[0].toUpperCase()}${weekday.slice(1).replace(/\.$/, '')}. ${event.date.split('-').reverse().join('-')}`;
+  $('dialog-date').textContent = dateLabel(event.date);
   $('dialog-time').textContent = event.time;
   $('dialog-time-row').hidden = !event.time;
   $('dialog-room').textContent = event.place || '';
@@ -276,12 +329,37 @@ function openDialog(event) {
   eventDialog.classList.add('open');
 }
 
-const closeDialogs = () => { eventDialog.classList.remove('open'); qrDialog.classList.remove('open'); };
-$('add-button').onclick = () => qrDialog.classList.add('open');
+const closeDialogs = () => { [eventDialog, qrDialog, tableDialog].forEach(dialog => dialog.classList.remove('open')); closeMenu(); };
 qrDialog.onclick = closeDialogs;
-$('dialog-close').onclick = closeDialogs;
+tableDialog.onclick = click => { if (click.target === tableDialog) closeDialogs(); };
 eventDialog.onclick = click => { if (click.target === eventDialog) closeDialogs(); };
+document.querySelectorAll('.dialog-close').forEach(button => { button.onclick = closeDialogs; });
 document.onkeydown = key => { if (key.key === 'Escape') closeDialogs(); };
+
+// Alle (aankomende) evenementen in een tabel; tik op een rij opent het evenement
+function openTable() {
+  const rows = upcomingList.map(event => {
+    const row = element('tr', 'table-row');
+    [['date', dateLabel(event.date)], ['time', event.time], ['title', event.title], ['room', event.place || ''], ['price', event.price]]
+      .forEach(([name, text]) => row.append(element('td', 'cell ' + name, text)));
+    row.onclick = () => { closeDialogs(); openDialog(event); };
+    return row;
+  });
+  if (!rows.length) {
+    const empty = element('td', 'cell empty-cell', 'Geen aankomende evenementen'); empty.colSpan = 5;
+    const row = element('tr', 'empty-row'); row.append(empty); rows.push(row);
+  }
+  $('events-table-body').replaceChildren(...rows);
+  tableDialog.classList.add('open');
+}
+
+// Menuknop: plusknop (QR) en alle evenementen
+const menuButton = $('menu-button'), menuActions = $('menu-actions');
+function closeMenu() { menuActions.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false'); }
+menuButton.onclick = () => { const open = menuActions.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); };
+$('menu-add').onclick = () => { closeMenu(); qrDialog.classList.add('open'); };
+$('menu-all').onclick = () => { closeMenu(); openTable(); };
+document.addEventListener('pointerdown', click => { if (!menuActions.contains(click.target) && !menuButton.contains(click.target)) closeMenu(); });
 
 // Zonder aanraking: popups dicht en de kleine tegels weer naar het begin
 let idleTimer;
