@@ -130,8 +130,6 @@ const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomi
 const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
 const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
-const dayAndMonth = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long' });
-const fullYear = new Intl.DateTimeFormat('nl-NL', { year: 'numeric' });
 const shortDate = new Intl.DateTimeFormat('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
 const toDate = isoDate => new Date(isoDate + 'T12:00:00'); // middag: geen verschuiving door tijdzones
 
@@ -264,8 +262,8 @@ function openDialog(event) {
   if (large) { const loader = new Image(); loader.onload = () => { if (dialogPhoto.dataset.large === large) dialogPhoto.src = large; }; loader.src = large; }
 
   $('dialog-name').textContent = event.title;
-  const day = toDate(event.date);
-  $('dialog-date').textContent = `${weekdayName.format(day)} - ${dayAndMonth.format(day)}, ${fullYear.format(day)}`;
+  const weekday = weekdayName.format(toDate(event.date)); // "wo" -> "Wo."
+  $('dialog-date').textContent = `${weekday[0].toUpperCase()}${weekday.slice(1).replace(/\.$/, '')}. ${event.date.split('-').reverse().join('-')}`;
   $('dialog-time').textContent = event.time;
   $('dialog-time-row').hidden = !event.time;
   $('dialog-room').textContent = event.place || '';
