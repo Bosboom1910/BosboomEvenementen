@@ -17,20 +17,18 @@
   .events-grid { display: contents; }
   .events-empty { grid-column: 1 / -1; grid-row: 2; color: #888; font-size: 1.5rem; align-self: center; text-align: center; }
   .event-tile { position: relative; border: 0; border-radius: 14px; overflow: hidden; background: #2a2f45; color: #fff;
-    text-align: left; cursor: pointer; font: inherit; padding: 0; }
+    text-align: left; cursor: pointer; font: inherit; padding: 0; container-type: size; }
   .event-tile.first-event { grid-column: 2 / 5; grid-row: 2; background: #34407a; }
   .tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .tile-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.05) 70%); }
-  .tile-text { position: absolute; left: 14px; right: 14px; bottom: 12px; }
-  .tile-date { color: #8ab4f8; font-size: 1rem; }
-  .tile-name { font-size: 1.3rem; font-weight: 600; }
-  .tile-place { color: #ccc; font-size: .95rem; }
-  .tile-text { right: 90px; }
-  .tile-price { position: absolute; right: 12px; bottom: 12px; background: #8ab4f8; color: #111; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 1rem; }
-  .first-event .tile-price { font-size: 1.4rem; padding: 6px 16px; }
+  .tile-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.65), rgba(0,0,0,0) 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.8)); }
+  .tile-content { position: absolute; inset: 0; padding: 6cqmin; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile-title { font-size: max(14px, 10cqmin); font-weight: 700; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .tile-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 3cqmin; }
+  .tile-details { font-size: max(12px, 6cqmin); line-height: 1.25; min-width: 0; }
+  .tile-place { color: #ddd; }
+  .tile-date { color: #8ab4f8; }
+  .tile-price { font-size: max(14px, 9cqmin); font-weight: 700; color: #fff; white-space: nowrap; }
   .dialog-price { display: inline-block; margin-top: 10px; background: #8ab4f8; color: #111; font-weight: 700; border-radius: 999px; padding: 4px 14px; font-size: 1.1rem; }
-  .first-event .tile-name { font-size: 2.2rem; }
-  .first-event .tile-date, .first-event .tile-place { font-size: 1.3rem; }
   .qr-code { grid-column: 5; grid-row: 3; align-self: end; justify-self: end; width: 88px; height: 88px; background: #fff; padding: 5px; border-radius: 8px; }
   .event-dialog { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; padding: 24px; }
   .event-dialog.open { display: flex; }
@@ -160,13 +158,15 @@ async function loadEvents() {
       const photo = element('img', 'tile-photo'); photo.alt = ''; photo.src = photoUrl(e.photo, index === 0 ? 800 : 400);
       photo.onerror = () => photo.remove(); tile.append(photo);
     }
-    const text = element('div', 'tile-text');
-    text.append(
-      element('div', 'tile-date', new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) + (e.time ? ' · ' + e.time : '')),
-      element('div', 'tile-name', e.title),
-      element('div', 'tile-place', e.place || ''));
-    tile.append(element('div', 'tile-overlay'), text);
-    if (e.price) tile.append(element('div', 'tile-price', e.price));
+    const content = element('div', 'tile-content');
+    const details = element('div', 'tile-details');
+    details.append(
+      element('div', 'tile-place', e.place || ''),
+      element('div', 'tile-date', new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) + (e.time ? ' · ' + e.time : '')));
+    const footer = element('div', 'tile-footer');
+    footer.append(details, element('div', 'tile-price', e.price || ''));
+    content.append(element('div', 'tile-title', e.title), footer);
+    tile.append(element('div', 'tile-overlay'), content);
     tile.onclick = () => openDialog(e);
     return tile;
   }));
