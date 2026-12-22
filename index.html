@@ -127,7 +127,7 @@
     font-size: .92em; font-weight: 700; white-space: nowrap; text-shadow: none; transform: rotate(-2deg); }
   /* Alle gegevens op de tegel als stickers, elk met eigen kleur en kanteling */
   .tile-title, .tile-place, .tile-date, .tile-price { text-shadow: none; color: #10200f; }
-  .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: #434b2e; color: #f6f1ed; line-height: 1.15; }
+  .tile-title { align-self: flex-start; max-width: 100%; padding: .12em .45em .18em; border-radius: .3em; background: #434b2e; color: #f6f1ed; border: 1px solid #000; box-shadow: 0 6px 12px rgba(0,0,0,.65); line-height: 1.15; }
   /* Kleine tegels: titel over de volle breedte van de tegel, tekst in het midden */
   .upcoming-section .tile-title { align-self: stretch; margin: -6cqmin -6cqmin 0; max-width: none; border-radius: 0; text-align: center; }
   /* Diepte: de kleine tegel ligt verdiept (schaduw aan de binnenkant), de titelband ligt er los bovenop */
@@ -139,7 +139,7 @@
   .tile-price { font-size: max(11px, 6.7cqmin); }
   .tile-overlay { display: none; }
   /* grote tegel: plaats, datum en prijs groot en met hoog contrast, ook op lichte foto's */
-  .featured-section .tile-details { font-size: max(14px, 6.2cqmin); }
+  .featured-section .tile-details { font-size: max(12px, 4.8cqmin); }
   .featured-section .tile-place, .featured-section .tile-date { background: #434b2e; color: #f6f1ed; border: 1px solid #000; box-shadow: 0 5px 10px rgba(0,0,0,.65); }
   .featured-section .tile-date { padding: .15em .7em; background: #8a4a30; color: #f6f1ed; }
   .featured-section .tile-price { font-size: max(15px, 8cqmin); border: 1px solid #000; box-shadow: 0 5px 10px rgba(0,0,0,.65); }
