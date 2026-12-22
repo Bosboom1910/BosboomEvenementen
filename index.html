@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
 <style>
   :root {
-    --forest-deep: #4d342d; --forest-card: #7d8058; --forest: #8f9266; --forest-light: #AAAD7C; --forest-border: #c4c796;
+    --forest-deep: #4d342d; --popup-background: #2a301d; --forest: #8f9266; --forest-light: #AAAD7C; --forest-border: #c4c796;
     --moss: #e8ebbf; --sage: #d9dcae; --cream: #f4f1e1;
     --tile-radius: 26px; --gap: 12px; --page-padding: 0px;
   }
@@ -70,7 +70,7 @@
   .event-dialog { position: fixed; inset: 0; padding: 24px; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); }
   .event-dialog.open { display: flex; }
   .dialog-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; width: min(1200px, 96vw); height: min(78vh, 760px); margin-bottom: 11vh;
-    background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
+    background: var(--popup-background); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
   .dialog-card.no-photo { grid-template-columns: 1fr; width: min(720px, 96vw); height: auto; max-height: 78vh; }
   .dialog-photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--forest); }
   .dialog-card.no-photo .dialog-photo { display: none; }
@@ -78,7 +78,7 @@
   .dialog-name { padding-right: 36px; font-size: clamp(1.8rem, 5.5vh, 3rem); line-height: 1.1; color: var(--cream); }
   .dialog-facts { display: grid; grid-template-columns: max-content 1fr; column-gap: 2.5vw; row-gap: 1.8vh; align-items: baseline; }
   .dialog-fact { display: contents; }
-  .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--sage); }
+  .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: #e3e6c4; }
   .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--cream); }
   .dialog-fact:first-child dd { color: var(--moss); }
   .dialog-description { padding-bottom: 3vh; border-bottom: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
@@ -88,29 +88,29 @@
   .dialog-close .svg-icon { width: 44%; height: 44%; }
   /* Drankjes: alle zes zichtbaar, alleen de gekozen zijn gevuld */
   .drink-list { display: flex; flex-wrap: wrap; gap: 1vh 1vw; padding: 0; list-style: none; }
-  .drink-item { display: grid; justify-items: center; gap: .2em; font-size: clamp(.65rem, 1.4vh, .8rem); color: var(--sage); opacity: .4; }
+  .drink-item { display: grid; justify-items: center; gap: .2em; font-size: clamp(.65rem, 1.4vh, .8rem); color: #e3e6c4; opacity: .4; }
   .drink-item.selected { color: var(--moss); opacity: 1; }
   .drink-icon { width: clamp(20px, 3.2vh, 30px); height: clamp(20px, 3.2vh, 30px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .drink-item.selected .drink-icon { fill: currentColor; fill-opacity: .85; }
   .drink-icon .outline-only { fill: none; }
-  .drink-item.selected .drink-icon .crease { stroke: var(--forest-card); }
+  .drink-item.selected .drink-icon .crease { stroke: var(--popup-background); }
   /* Info over het huis, met tabbladen */
   .info-card { position: relative; display: flex; flex-direction: column; width: min(760px, 94vw); height: min(70vh, 560px); padding: 4vh 2.5vw 3vh;
-    background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
+    background: var(--popup-background); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
   .info-title { margin-bottom: 2vh; padding-right: 60px; font-size: clamp(1.5rem, 4.5vh, 2.4rem); color: var(--cream); }
   .tab-list { display: flex; gap: 1.5vw; margin-bottom: 2.5vh; border-bottom: 1px solid rgba(183,217,154,.25); }
-  .tab { margin-bottom: -1px; padding: 1vh 1vw 1.4vh; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--sage); font: inherit; font-size: clamp(1rem, 2.8vh, 1.4rem); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tab { margin-bottom: -1px; padding: 1vh 1vw 1.4vh; border: 0; border-bottom: 3px solid transparent; background: none; color: #e3e6c4; font: inherit; font-size: clamp(1rem, 2.8vh, 1.4rem); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tab[aria-selected="true"] { border-bottom-color: var(--moss); color: var(--moss); }
   .tab:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
   .tab-panel { flex: 1; min-height: 0; overflow-y: auto; font-size: clamp(1rem, 2.8vh, 1.4rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; -webkit-overflow-scrolling: touch; }
   /* Alle evenementen als tabel */
   .table-card { position: relative; display: flex; flex-direction: column; width: min(1100px, 94vw); height: min(84vh, 700px); padding: 4vh 2.5vw 2vh;
-    background: var(--forest-card); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
+    background: var(--popup-background); border: 1.5px solid var(--forest-border); border-radius: var(--tile-radius); overflow: hidden; }
   .table-title { margin-bottom: 2vh; padding-right: 60px; font-size: clamp(1.5rem, 4.5vh, 2.4rem); color: var(--cream); }
   .table-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .events-table { width: 100%; border-collapse: collapse; font-size: clamp(1rem, 2.8vh, 1.4rem); text-align: left; }
-  .events-table .column-header { position: sticky; top: 0; padding: 1.2vh 1vw; background: var(--forest-card); border-bottom: 1.5px solid var(--forest-border);
-    font-size: .85em; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--sage); }
+  .events-table .column-header { position: sticky; top: 0; padding: 1.2vh 1vw; background: var(--popup-background); border-bottom: 1.5px solid var(--forest-border);
+    font-size: .85em; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #e3e6c4; }
   .events-table .cell { padding: 2vh 1vw; border-bottom: 1px solid rgba(183,217,154,.15); color: var(--cream); }
   .events-table .cell.date, .events-table .cell.time { color: var(--moss); white-space: nowrap; }
   .events-table .cell.title { font-weight: 700; }
