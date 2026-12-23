@@ -38,13 +38,9 @@ function photoUrl(link, width) {
   return id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}` : '';
 }
 
-// 'Voor wie': het formulier heeft selectievakjes (antwoord: 'Vrienden, Aanhang'), de vraag zegt 'Huisgenoten + ...'.
-// Dus altijd huisgenoten erbij, tenzij de tekst ze zelf al noemt (oude antwoorden); elke keuze op een eigen regel.
+// 'Voor wie': het formulier heeft selectievakjes (antwoord: 'Vrienden, Aanhang'); elke keuze komt op een eigen regel.
 function audienceLabel(text) {
-  const items = text.split(',').map(item => item.trim()).filter(Boolean);
-  if (!items.length) return '';
-  if (!items.some(item => /huisgenoten/i.test(item))) items.unshift('Huisgenoten');
-  return items.join('\n');
+  return text.split(',').map(item => item.trim()).filter(Boolean).join('\n');
 }
 
 // Kolommen worden gezocht op de koptekst (de vragen uit het formulier), dus de volgorde in de Sheet maakt niet uit.

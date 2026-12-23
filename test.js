@@ -34,9 +34,9 @@ assert.strictEqual(events[0].drinks, ''); // oude rijen zonder de extra kolommen
 const mirrored = parseEvents('Tijdstempel,Pincode,Voor wie is het?,Wat is het?,In welke ruimte is het evenement?,Wanneer is het evenement?,Dranken voor het evenement,Omschrijving van evenement,Foto van het evenement,Prijs\nx,,Huisgenoten,Quiz,Boven,23-12-2026 9:00:00,Thee,Leuk,,3\n');
 assert.deepStrictEqual([mirrored[0].title, mirrored[0].place, mirrored[0].time, mirrored[0].audience, mirrored[0].drinks, mirrored[0].price], ['Quiz', 'Boven', '09:00', 'Huisgenoten', 'Thee', '€ 3']);
 const { audienceLabel } = require('./parse.js');
-assert.strictEqual(audienceLabel('Vrienden, Aanhang'), 'Huisgenoten\nVrienden\nAanhang');
-assert.strictEqual(audienceLabel('Oud-Bosbomers'), 'Huisgenoten\nOud-Bosbomers');
-assert.strictEqual(audienceLabel('Vrienden, Aanhang, Oud-Bosbomers'), 'Huisgenoten\nVrienden\nAanhang\nOud-Bosbomers');
+assert.strictEqual(audienceLabel('Vrienden, Aanhang'), 'Vrienden\nAanhang');
+assert.strictEqual(audienceLabel('Oud-Bosbomers'), 'Oud-Bosbomers');
+assert.strictEqual(audienceLabel('Vrienden, Aanhang, Oud-Bosbomers'), 'Vrienden\nAanhang\nOud-Bosbomers');
 assert.strictEqual(audienceLabel(''), '');
 assert.strictEqual(audienceLabel('Huisgenoten & Vrienden'), 'Huisgenoten & Vrienden');
 assert.deepStrictEqual(parseEvents('<html>foutpagina</html>'), []);

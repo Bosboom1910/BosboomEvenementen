@@ -175,6 +175,11 @@
   .featured-section .event-tile { border: 0; border-right: 1px solid #000; border-radius: 0; } /* grote tegel: vierkant, dunne zwarte rand rechts */
   .events-body { background: var(--forest-deep); }
   @media (min-width: 761px) { .events-page { padding-right: var(--gap); } } /* ruimte tussen de kleine tegels en de rechterschermrand */ /* donkere achtergrond, zodat de scrollvervaging naar donker loopt en niet naar de groene rand */
+  /* Maar één evenement: de grote tegel vult het hele scherm, de kolom met kleine tegels is er pas bij meer evenementen */
+  .events-page.single-event { padding-right: 0; }
+  .single-event .events-body { grid-template-columns: 1fr; }
+  .single-event .upcoming-section { display: none; }
+  .single-event .featured-section .event-tile { border-right: 0; }
   /* Datum en tijd als schuine sticker */
   .tile-date { display: inline-block; margin-top: .3em; padding: .1em .6em; border-radius: 99px; background: var(--moss); color: #10200f;
     font-size: .92em; font-weight: 700; white-space: nowrap; text-shadow: none; transform: rotate(-2deg); }
@@ -297,7 +302,7 @@
     <div class="table-scroll">
       <table class="events-table">
         <thead><tr>
-          <th class="column-header date">Datum</th><th class="column-header time">Tijd</th><th class="column-header title">Evenement</th>
+          <th class="column-header date">Datum</th><th class="column-header time">Starttijd</th><th class="column-header title">Evenement</th>
         </tr></thead>
         <tbody id="events-table-body"></tbody>
       </table>
@@ -314,7 +319,7 @@
       <div class="dialog-description" id="dialog-description"></div>
       <dl class="dialog-facts">
         <div class="dialog-fact"><dt>Datum</dt><dd id="dialog-date"></dd></div>
-        <div class="dialog-fact" id="dialog-time-row"><dt>Tijd</dt><dd id="dialog-time"></dd></div>
+        <div class="dialog-fact" id="dialog-time-row"><dt>Starttijd</dt><dd id="dialog-time"></dd></div>
         <div class="dialog-fact" id="dialog-room-row"><dt>Ruimte</dt><dd id="dialog-room"></dd></div>
         <div class="dialog-fact"><dt>Adres</dt><dd id="dialog-address"></dd></div>
         <div class="dialog-fact" id="dialog-price-row"><dt>Prijs</dt><dd id="dialog-price"></dd></div>
@@ -412,6 +417,7 @@ function showEvents(events) {
     upcomingEvents.replaceChildren(...upcoming.slice(1).map(event => buildTile(event, false)));
   }
   eventsBody.classList.toggle('has-more', upcoming.length - 1 > 3);
+  eventsBody.parentElement.classList.toggle('single-event', upcoming.length <= 1); // één evenement: grote tegel over het hele scherm
   fitTitles();
   updateScrollFade();
   preloadLargePhotos(upcoming);
