@@ -609,19 +609,28 @@ function applySettingsStatus(status) {
 }
 async function openSettings() {
   closeDialogs(); showSettingsMessage(''); showDialog(settingsDialog);
+  $('settings-body').hidden = true; $('settings-unavailable').hidden = false; $('settings-unavailable').textContent = 'Instellingen van de fotolijst ophalen…'; // de lijst heeft hier een paar seconden voor nodig
   try {
     applySettingsStatus(await frameCall('/status'));
     $('settings-body').hidden = false; $('settings-unavailable').hidden = true;
   } catch {
-    $('settings-body').hidden = true; $('settings-unavailable').hidden = false;
+    $('settings-body').hidden = true; $('settings-unavailable').hidden = false; $('settings-unavailable').textContent = 'Deze instellingen werken alleen op de fotolijst zelf.';
   }
 }
-// Het scherm verandert meteen (optimistisch); de lijst volgt op de achtergrond en bij een fout gaat de oude stand terug
-async function changeSetting(path, message, expected) {
+// Het scherm verandert meteen (optimistisch). De wijzigingen gaan één voor één naar de lijst (die kan maar één verzoek tegelijk aan);
+// alleen een mislukte wijziging draait terug, en alleen de velden die ze raakte. Na een gelukte wijziging halen we de stand niet opnieuw op.
+let settingsQueue = Promise.resolve();
+function changeSetting(path, message, expected) {
   const previous = currentStatus;
-  if (expected) applySettingsStatus({ ...previous, ...expected });
-  try { await frameCall(path); showSettingsMessage(message); applySettingsStatus(await frameCall('/status')); }
-  catch { if (expected) applySettingsStatus(previous); showSettingsMessage('Dat lukte niet.'); }
+  if (expected) applySettingsStatus({ ...currentStatus, ...expected });
+  settingsQueue = settingsQueue.then(async () => {
+    try { await frameCall(path); showSettingsMessage(message); }
+    catch {
+      if (expected) applySettingsStatus({ ...currentStatus, ...Object.fromEntries(Object.keys(expected).map(key => [key, previous[key]])) });
+      showSettingsMessage('Dat lukte niet.');
+    }
+  });
+  return settingsQueue;
 }
 $('action-settings').onclick = openSettings;
 $('loading-settings').onclick = openSettings;
@@ -641,7 +650,7 @@ $('sleep-on').onclick = () => saveConfig('sleep=1', 'Slaapstand staat aan.');
 $('sleep-off').onclick = () => saveConfig('sleep=0', 'Slaapstand staat uit.');
 $('sleep-from').onchange = event => saveConfig('sleepfrom=' + event.target.value);
 $('sleep-to').onchange = event => saveConfig('sleepto=' + event.target.value);
-$('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.', { wifi: event.target.dataset.on === '1' });
+$('wifi-toggle').onclick = event => changeSetting('/wifi?on=' + event.target.dataset.on, event.target.dataset.on === '1' ? 'Wifi gaat aan.' : 'Wifi gaat uit; de lijst werkt dan niet meer bij.', { wifi: event.target.dataset.on === '1', network: '' });
 $('wifi-change').onclick = () => changeSetting('/wifi-settings', 'De wifi-instellingen van Android openen. Na 3 minuten gaat de lijst vanzelf terug.');
 let restartTimer;
 $('frame-restart').onclick = event => {
@@ -691,6 +700,15 @@ async function checkPageVersion() {
 }
 checkPageVersion();
 setInterval(checkPageVersion, 10 * 60 * 1000);
+
+// Een vinger die iets beweegt, laat een 'click' soms vallen: knoppen reageren daarom al bij het loslaten.
+// Begint de pagina te scrollen, dan komt er een 'pointercancel' en gebeurt er niets.
+document.querySelectorAll('.settings-button, .dialog-action, .dialog-close').forEach(button => {
+  const action = button.onclick; if (!action) return;
+  let lastPress = 0;
+  button.addEventListener('pointerup', event => { if (event.button) return; lastPress = Date.now(); action.call(button, event); });
+  button.onclick = event => { if (Date.now() - lastPress > 700) action.call(button, event); };
+});
 </script>
 </body>
 </html>
