@@ -107,6 +107,10 @@
   .settings-value, .settings-network, .settings-message, .settings-unavailable { font-size: clamp(1rem, 2.6vh, 1.3rem); color: var(--cream); }
   /* Instellingen: grote aanraakdoelen (minstens 64px), duidelijke indrukstand en geen wachttijd na een tik */
   button, .event-dialog, .event-tile { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  /* Knoppen: geen scrollstart vanaf de knop (dat annuleerde de tik zodra de vinger een tikje bewoog) en een onzichtbaar groter raakvlak */
+  .settings-button, .dialog-action { position: relative; }
+  .settings-button, .dialog-action, .dialog-close { touch-action: none; } /* .dialog-close is al absoluut gepositioneerd */
+  .settings-button::after, .dialog-action::after, .dialog-close::after { content: ''; position: absolute; inset: -9px; }
   .settings-card { --touch-size: max(64px, 9vh); }
   .settings-body { display: grid; gap: 2vh; align-content: start; padding-right: 4px; }
   .settings-group { padding: 2.2vh 2vw; border: 1px solid rgba(183,217,154,.25); border-radius: 18px; background: rgba(255,255,255,.04); }
@@ -706,7 +710,12 @@ setInterval(checkPageVersion, 10 * 60 * 1000);
 document.querySelectorAll('.settings-button, .dialog-action, .dialog-close').forEach(button => {
   const action = button.onclick; if (!action) return;
   let lastPress = 0;
-  button.addEventListener('pointerup', event => { if (event.button) return; lastPress = Date.now(); action.call(button, event); });
+  button.addEventListener('pointerup', event => {
+    if (event.button) return;
+    const box = button.getBoundingClientRect(), margin = 24; // een vinger die ver van de knop loslaat, telt niet
+    if (event.clientX < box.left - margin || event.clientX > box.right + margin || event.clientY < box.top - margin || event.clientY > box.bottom + margin) return;
+    lastPress = Date.now(); action.call(button, event);
+  });
   button.onclick = event => { if (Date.now() - lastPress > 700) action.call(button, event); };
 });
 </script>
