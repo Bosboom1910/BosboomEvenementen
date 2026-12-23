@@ -209,8 +209,9 @@
     body { height: auto; min-height: 100dvh; overflow: auto; }
     .events-page { position: static; container-type: normal; height: auto; }
     .events-body, .events-body.has-more { --tile-side: calc(100vw - 2 * var(--page-padding)); grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
-    .featured-section .event-tile { position: relative; inset: auto; width: var(--tile-side); height: var(--tile-side); }
+    .featured-section .event-tile { position: relative; inset: auto; width: var(--tile-side); height: var(--tile-side); border-right: 0; border-bottom: 1px solid #000; } /* telefoon: dunne zwarte rand onder de grote tegel */
     .upcoming-section { overflow: visible; scroll-snap-type: none; }
+    .upcoming-section .event-tile { width: calc(var(--tile-side) - 2 * var(--gap)); height: calc(var(--tile-side) - 2 * var(--gap)); margin: 0 auto; } /* telefoon: kleine tegels hebben ruimte tot de schermrand */
     .dialog-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 78vh; }
     .dialog-card.no-photo { grid-template-rows: none; }
     .dialog-photo { border-right: 0; border-bottom: 1.5px solid var(--forest-border); }
@@ -611,7 +612,7 @@ function applySettingsStatus(status) {
   $('sleep-from').value = status.sleepfrom; $('sleep-to').value = status.sleepto;
   $('wifi-network').textContent = status.wifi ? (status.network ? 'Verbonden met ' + status.network : 'Wifi staat aan') : 'Wifi staat uit';
   $('wifi-toggle').textContent = status.wifi ? 'Wifi uitzetten' : 'Wifi aanzetten';
-  $('wifi-toggle').dataset.on = status.wifi ? '0' : '1';
+  $('wifi-toggle').dataset.on = status.wifi ? '0' : '1'; $('wifi-toggle').hidden = !!status.wifi; // wifi uitzetten kan niet: dan werkt de lijst niet meer bij
   hourSteppers.forEach(sync => sync());
 }
 async function openSettings() {
@@ -718,6 +719,10 @@ document.querySelectorAll('.settings-button, .dialog-action, .dialog-close').for
   });
   button.onclick = event => { if (Date.now() - lastButtonPress > 700) { lastButtonPress = Date.now(); action.call(button, event); } };
 });
+
+// Elke nacht rond 04:00 herstart de fotolijst zichzelf (Chrome geheugen schoon, alles weer vers). Alleen op de lijst zelf en pas na 3 uur draaien, zodat een herstart nooit een lus wordt.
+const isFrame = /Android 6/.test(navigator.userAgent);
+if (isFrame) setInterval(() => { if (new Date().getHours() === 4 && performance.now() > 3 * 3600 * 1000 && !document.querySelector('.event-dialog.open')) frameCall('/reboot').catch(() => {}); }, 10 * 60 * 1000);
 </script>
 </body>
 </html>
