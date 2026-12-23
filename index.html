@@ -62,6 +62,7 @@
   .event-tile:focus-visible, .dialog-action:focus-visible, .dialog-close:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
   .event-tile.first-event { background: #434b2e; }
   .tile-photo { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; }
+  .featured-section .tile-photo { inset: -5%; width: 110%; height: 110%; } /* grote tegel: foto iets uitvergroot, zodat er onderaan nooit een strook overblijft */
   .tile-overlay { position: absolute; inset: -1px; background: linear-gradient(to bottom, rgba(4,14,8,.8), rgba(4,14,8,.14) 50%, rgba(4,14,8,.9)); }
   .tile-content { position: absolute; inset: 0; padding: 6cqmin; display: flex; flex-direction: column; justify-content: space-between;
     text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.75); }
@@ -90,6 +91,7 @@
   .dialog-fact dt { font-size: clamp(1rem, 2.6vh, 1.3rem); color: #e3e6c4; }
   .dialog-fact dd { font-size: clamp(1.1rem, 3vh, 1.6rem); color: var(--cream); }
   .dialog-fact:first-child dd { color: var(--moss); }
+  #dialog-audience { white-space: pre-line; } /* elke keuze bij 'Voor wie' op een eigen regel */
   .dialog-fact dd.unfilled { color: #8d9380; }
   .dialog-description { padding-bottom: 3vh; border-bottom: 1px solid rgba(183,217,154,.25); font-size: clamp(1rem, 2.6vh, 1.3rem); line-height: 1.55; white-space: pre-wrap; color: #dfe6d9; }
   .dialog-description:empty { display: none; }
@@ -210,7 +212,7 @@
     .events-page { position: static; container-type: normal; height: auto; }
     .events-body, .events-body.has-more { --tile-side: calc(100vw - 2 * var(--page-padding)); grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
     .featured-section .event-tile { position: relative; inset: auto; width: var(--tile-side); height: var(--tile-side); border-right: 0; border-bottom: 1px solid #000; } /* telefoon: dunne zwarte rand onder de grote tegel */
-    .upcoming-section { overflow: visible; scroll-snap-type: none; }
+    .upcoming-section { overflow: visible; scroll-snap-type: none; padding-top: 0; } /* ruimte boven de eerste kleine tegel komt van de rasterafstand: zo groot als naast de tegels */
     .upcoming-section .event-tile { width: calc(var(--tile-side) - 2 * var(--gap)); height: calc(var(--tile-side) - 2 * var(--gap)); margin: 0 auto; } /* telefoon: kleine tegels hebben ruimte tot de schermrand */
     .dialog-card { grid-template-columns: 1fr; grid-template-rows: 34vh 1fr; height: 78vh; }
     .dialog-card.no-photo { grid-template-rows: none; }

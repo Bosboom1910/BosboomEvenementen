@@ -38,6 +38,15 @@ function photoUrl(link, width) {
   return id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}` : '';
 }
 
+// 'Voor wie': het formulier heeft selectievakjes (antwoord: 'Vrienden, Aanhang'), de vraag zegt 'Huisgenoten + ...'.
+// Dus altijd huisgenoten erbij, tenzij de tekst ze zelf al noemt (oude antwoorden); elke keuze op een eigen regel.
+function audienceLabel(text) {
+  const items = text.split(',').map(item => item.trim()).filter(Boolean);
+  if (!items.length) return '';
+  if (!items.some(item => /huisgenoten/i.test(item))) items.unshift('Huisgenoten');
+  return items.join('\n');
+}
+
 // Kolommen worden gezocht op de koptekst (de vragen uit het formulier), dus de volgorde in de Sheet maakt niet uit.
 // Zijn titel of datum niet te vinden, dan geldt de oude vaste volgorde: titel, wanneer, ruimte, omschrijving, foto, prijs, voor wie, dranken
 function parseEvents(csvText) {
@@ -49,7 +58,7 @@ function parseEvents(csvText) {
   return rows.flatMap(row => {
     const title = cell(row, 'title'), moment = parseDutchDateTime(cell(row, 'when'));
     return title && moment ? [{ title, ...moment, place: cell(row, 'place'), description: cell(row, 'description'), photo: cell(row, 'photo'),
-      price: priceLabel(cell(row, 'price')), audience: cell(row, 'audience').trim(), drinks: cell(row, 'drinks').trim() }] : [];
+      price: priceLabel(cell(row, 'price')), audience: audienceLabel(cell(row, 'audience')), drinks: cell(row, 'drinks').trim() }] : [];
   });
 }
 
@@ -58,4 +67,4 @@ function parseInfo(csvText) {
   return parseCsv(csvText).slice(1).flatMap(([title = '', text = '']) => title.trim() && text.trim() ? [{ title: title.trim(), text: text.trim() }] : []);
 }
 
-if (typeof module !== 'undefined') module.exports = { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents, parseInfo };
+if (typeof module !== 'undefined') module.exports = { parseCsv, parseDutchDateTime, priceLabel, photoUrl, parseEvents, parseInfo, audienceLabel };
