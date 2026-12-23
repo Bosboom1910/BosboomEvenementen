@@ -21,7 +21,9 @@
   .loading-indicator { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(77,52,45,.6); z-index: 10; }
   .loading-indicator { align-content: center; justify-items: center; gap: 4vh; }
   .loading-settings { padding: 1.4vh 2.4vw; border: 1px solid #000; border-radius: 99px; background: #434b2e; color: #f6f1ed; font: inherit; font-size: clamp(1rem, 2.6vh, 1.3rem); cursor: pointer; }
-  .loading-indicator .loading-spinner { width: 64px; height: 64px; border: 6px solid var(--forest-border); border-top-color: var(--moss); border-radius: 50%; animation: loading-spin 0.9s linear infinite; }
+  .loading-indicator .loading-spinner { width: 72px; height: 72px; border-radius: 50%; animation: loading-spin 1s linear infinite;
+    background: conic-gradient(from 0deg, rgba(232,235,191,0) 0%, var(--moss) 90%, rgba(232,235,191,0) 100%);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); }
   @keyframes loading-spin { to { transform: rotate(360deg); } }
   body { background: radial-gradient(ellipse at 50% -10%, #4d342d, var(--forest-deep) 70%) var(--forest-deep); color: #fff; font-family: system-ui, sans-serif; height: 100vh; height: 100dvh; overflow: hidden; }
   .events-page { position: fixed; inset: 0; container-type: size; padding: var(--page-padding); } /* vast aan het venster: geen vh/dvh-verschil meer */
@@ -345,6 +347,7 @@ const SMALL_PHOTO_WIDTH = 400, LARGE_PHOTO_WIDTH = 1000, PRELOAD_LIMIT = 8, SMAL
 
 const $ = id => document.getElementById(id);
 const eventsBody = $('events-body'), featuredEvent = $('featured-event'), upcomingEvents = $('upcoming-events');
+let lastButtonPress = 0; // tijdstip van de laatste knopdruk (zie onderaan)
 const eventDialog = $('event-dialog'), qrDialog = $('qr-dialog'), tableDialog = $('table-dialog'), infoDialog = $('info-dialog'), settingsDialog = $('settings-dialog'), dialogCard = $('dialog-card'), dialogPhoto = $('dialog-photo');
 
 const weekdayName = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' });
@@ -387,7 +390,7 @@ function buildTile(event, isFirst) {
   const content = element('span', 'tile-content');
   content.append(element('span', 'tile-title', event.title), footer);
   tile.append(element('span', 'tile-overlay'), content);
-  tile.onclick = () => openDialog(event);
+  tile.onclick = () => { if (Date.now() - lastButtonPress > 700) openDialog(event); }; // geen tegel openen door de losse klik na een knopdruk
   return tile;
 }
 
@@ -508,10 +511,10 @@ const closeDialogs = () => {
   [eventDialog, qrDialog, tableDialog, infoDialog, settingsDialog].forEach(dialog => dialog.classList.remove('open')); 
   focusBeforeDialog?.focus?.({ preventScroll: true }); focusBeforeDialog = null;
 };
-qrDialog.onclick = closeDialogs;
-infoDialog.onclick = click => { if (click.target === infoDialog) closeDialogs(); };
-settingsDialog.onclick = click => { if (click.target === settingsDialog) closeDialogs(); };
-tableDialog.onclick = click => { if (click.target === tableDialog) closeDialogs(); };
+qrDialog.onclick = () => { if (Date.now() - lastButtonPress > 700) closeDialogs(); };
+infoDialog.onclick = click => { if (click.target === infoDialog && Date.now() - lastButtonPress > 700) closeDialogs(); };
+settingsDialog.onclick = click => { if (click.target === settingsDialog && Date.now() - lastButtonPress > 700) closeDialogs(); };
+tableDialog.onclick = click => { if (click.target === tableDialog && Date.now() - lastButtonPress > 700) closeDialogs(); };
 eventDialog.onclick = click => { if (click.target === eventDialog) closeDialogs(); };
 document.querySelectorAll('.dialog-close').forEach(button => { button.onclick = closeDialogs; });
 document.onkeydown = key => { if (key.key === 'Escape') closeDialogs(); };
@@ -705,18 +708,15 @@ async function checkPageVersion() {
 checkPageVersion();
 setInterval(checkPageVersion, 10 * 60 * 1000);
 
-// Een vinger die iets beweegt, laat een 'click' soms vallen: knoppen reageren daarom al bij het loslaten.
-// Begint de pagina te scrollen, dan komt er een 'pointercancel' en gebeurt er niets.
+// Knoppen reageren op de eerste aanraking (niet pas bij loslaten): een tik werkt meteen, ook als het scherm het loslaten vreemd meldt.
+// Daarna volgende 'click' (en de losse muisklik die een touchscreen zelf nog maakt) wordt genegeerd.
 document.querySelectorAll('.settings-button, .dialog-action, .dialog-close').forEach(button => {
   const action = button.onclick; if (!action) return;
-  let lastPress = 0;
-  button.addEventListener('pointerup', event => {
-    if (event.button) return;
-    const box = button.getBoundingClientRect(), margin = 24; // een vinger die ver van de knop loslaat, telt niet
-    if (event.clientX < box.left - margin || event.clientX > box.right + margin || event.clientY < box.top - margin || event.clientY > box.bottom + margin) return;
-    lastPress = Date.now(); action.call(button, event);
+  button.addEventListener('pointerdown', event => {
+    if (event.button || Date.now() - lastButtonPress < 150) return;
+    lastButtonPress = Date.now(); action.call(button, event);
   });
-  button.onclick = event => { if (Date.now() - lastPress > 700) action.call(button, event); };
+  button.onclick = event => { if (Date.now() - lastButtonPress > 700) { lastButtonPress = Date.now(); action.call(button, event); } };
 });
 </script>
 </body>
